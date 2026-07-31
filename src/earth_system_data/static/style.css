@@ -1,0 +1,74 @@
+:root {
+  color: #18232d;
+  background: #f5f6f2;
+  font-family: ui-sans-serif, system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+body { margin: 0; }
+
+header {
+  align-items: center;
+  background: #18232d;
+  display: flex;
+  justify-content: space-between;
+  padding: 1rem max(1.5rem, calc((100vw - 1440px) / 2));
+}
+
+a { color: #0d6574; }
+
+header a { color: #e9f1ee; text-decoration: none; }
+
+header nav { display: flex; gap: 1.25rem; }
+
+header .selected { border-bottom: 2px solid #b9ddce; padding-bottom: 0.25rem; }
+
+.brand { font-size: 1.1rem; font-weight: 700; letter-spacing: 0.02em; }
+
+main { margin: 0 auto; max-width: 1440px; padding: 3rem 1.5rem 5rem; }
+
+.intro { max-width: 48rem; }
+
+h1 { font-size: clamp(2rem, 4vw, 3.6rem); letter-spacing: -0.04em; margin: 0.15rem 0 0.75rem; }
+
+h2 { margin: 0.2rem 0 0.8rem; }
+
+.eyebrow { color: #58706e; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.09em; margin: 0; text-transform: uppercase; }
+
+.subnav { display: flex; flex-wrap: wrap; gap: 0.45rem; margin: 2rem 0 0.75rem; }
+
+.subnav a, .subnav span { border: 1px solid #b7c4c0; border-radius: 999px; color: #284240; padding: 0.4rem 0.75rem; text-decoration: none; }
+
+.subnav .selected { background: #1f5d5c; border-color: #1f5d5c; color: white; }
+
+.subnav .disabled { color: #83908d; }
+
+.months { margin-top: 0.75rem; }
+
+.map-grid, .source-grid { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); margin-top: 1.5rem; }
+
+.map-card, .source-card { background: white; border: 1px solid #d5ddda; border-radius: 0.5rem; padding: 1.25rem; }
+
+.map-card img { display: block; height: auto; margin: 1rem 0; width: 100%; }
+
+.map-card p, .source-card p { line-height: 1.5; }
+
+.source-card { max-width: 48rem; }
+
+dl { display: grid; grid-template-columns: minmax(8rem, 11rem) 1fr; gap: 0.5rem 1rem; line-height: 1.4; }
+
+dt { color: #58706e; font-weight: 700; }
+
+dd { margin: 0; }
+
+.links { display: flex; gap: 1rem; }
+
+.muted, .empty { color: #58706e; font-size: 0.9rem; }
+
+@media (max-width: 600px) {
+  header { align-items: flex-start; flex-direction: column; gap: 1rem; }
+  main { padding: 2rem 1rem; }
+  dl { grid-template-columns: 1fr; gap: 0.2rem; }
+  dd { margin-bottom: 0.7rem; }
+}

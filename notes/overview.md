@@ -16,12 +16,16 @@ CFSv2 E3 ensemble has been rendered as monthly temperature and precipitation
 anomaly maps for CONUS and Canada. The agreed first product is a localhost-only
 two-tab CONUS CFSv2/SEAS5 forecast site, with one all-source map grid per
 variable/month, provider-native anomalies, and explicit probability or
-member-agreement treatment.
+member-agreement treatment. The first local implementation refreshes the live
+CFSv2 E3 anomaly fields into Zarr, renders its twelve month/variable maps, and
+serves the two-tab site; SEAS5 awaits local CDS API credentials.
 
 ## Plan
 
 - Implement the local CONUS CFSv2/SEAS5 forecast site described in
   `014-local-conus-forecast-website-plan.md`.
+- Add the live SEAS5 adapter, source-variable discovery, and probability or
+  member-agreement layers after CDS credentials are configured locally.
 - Add region definitions and deterministic spatial aggregation after the
   first CONUS product is reproducible.
 - Add model evaluation and publication workflows after local inspection is
@@ -37,3 +41,4 @@ member-agreement treatment.
 | [012](012-ci.md) | Continuous integration | Added a locked uv/GitHub Actions workflow for formatting, linting, type checking, tests, and geospatial/NWP import smoke tests. |
 | [013](013-cfsv2-monthly-conus-canada-heatmaps.md) | CFSv2 monthly anomaly maps | Downloaded the latest CFSv2 E3 ensemble-mean fields and rendered separate monthly CONUS/Canada 2 m temperature and precipitation anomaly heatmaps. |
 | [014](014-local-conus-forecast-website-plan.md) | Local CONUS forecast website plan | Defines extensible source adapters, all-source variable/month forecast pages, source profiles with member-treatment detail, and raw-plus-Zarr storage for all available source variables. |
+| [015](015-local-cfsv2-site.md) | Local CFSv2 site | Added a live CFSv2 E3 refresh pipeline, Zarr normalization, static CONUS map renderer, source manifest, and localhost Forecasts/Sources site. |

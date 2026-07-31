@@ -1,0 +1,117 @@
+from __future__ import annotations
+
+from dataclasses import dataclass
+from pathlib import Path
+from typing import cast
+
+import cartopy.crs as ccrs
+import cartopy.feature as cfeature
+import matplotlib.pyplot as plt
+import xarray as xr
+from cartopy.mpl.geoaxes import GeoAxes
+from matplotlib.colors import BoundaryNorm, ListedColormap
+
+from earth_system_data.models import ForecastVariable
+
+CONUS_EXTENT = (-125, -66, 24, 50)
+
+
+@dataclass(frozen=True)
+class RenderStyle:
+    title: str
+    unit: str
+    bounds: list[float]
+    colors: list[str]
+
+
+@dataclass(frozen=True)
+class RenderMetadata:
+    source_name: str
+    initialization: str
+    climatology: str
+
+
+STYLES = {
+    ForecastVariable.TEMPERATURE: RenderStyle(
+        title="2 m temperature anomaly",
+        unit="°C",
+        bounds=[-8, -4, -2, -1, -0.5, 0.5, 1, 2, 4, 8],
+        colors=[
+            "#1a2c75",
+            "#3b4cc0",
+            "#6c8ff1",
+            "#a9c6fd",
+            "#d9e8fb",
+            "#f7f7f7",
+            "#f9d2c4",
+            "#ef9a7f",
+            "#d8524c",
+            "#a50026",
+            "#67001f",
+        ],
+    ),
+    ForecastVariable.PRECIPITATION: RenderStyle(
+        title="Precipitation anomaly",
+        unit="mm/day",
+        bounds=[-8, -4, -2, -1, -0.5, 0.5, 1, 2, 4, 8],
+        colors=[
+            "#543005",
+            "#8c510a",
+            "#bf812d",
+            "#dfc27d",
+            "#f6e8c3",
+            "#f7f7f7",
+            "#c7eae5",
+            "#80cdc1",
+            "#35978f",
+            "#01665e",
+            "#003c30",
+        ],
+    ),
+}
+
+
+def render_anomaly(
+    values: xr.DataArray,
+    variable: ForecastVariable,
+    output: Path,
+    metadata: RenderMetadata,
+) -> None:
+    style = STYLES[variable]
+    output.parent.mkdir(parents=True, exist_ok=True)
+    projection = ccrs.LambertConformal(central_longitude=-96, central_latitude=38)
+    figure, raw_axis = plt.subplots(
+        figsize=(8.5, 5.25),
+        layout="constrained",
+        subplot_kw={"projection": projection},
+    )
+    axis = cast(GeoAxes, raw_axis)
+    cmap = ListedColormap(style.colors)
+    norm = BoundaryNorm(style.bounds, cmap.N, extend="both")
+    axis.set_extent(CONUS_EXTENT, crs=ccrs.PlateCarree())
+    axis.add_feature(cfeature.LAND.with_scale("50m"), facecolor="#f5f2ec")
+    axis.add_feature(cfeature.OCEAN.with_scale("50m"), facecolor="#d8e5eb")
+    axis.add_feature(cfeature.BORDERS.with_scale("50m"), linewidth=0.5)
+    axis.add_feature(cfeature.STATES.with_scale("50m"), linewidth=0.25, edgecolor="#6e6e6e")
+    axis.coastlines("50m", linewidth=0.5)
+    mesh = axis.pcolormesh(
+        values.longitude,
+        values.latitude,
+        values,
+        cmap=cmap,
+        norm=norm,
+        shading="auto",
+        transform=ccrs.PlateCarree(),
+    )
+    month = values.valid_month.dt.strftime("%B %Y").item()
+    axis.set_title(f"{metadata.source_name} · {month}", fontsize=13, weight="bold")
+    figure.colorbar(mesh, ax=axis, shrink=0.82, pad=0.03, extend="both", label=style.unit)
+    figure.text(
+        0.5,
+        0.01,
+        f"{style.title}; initialized {metadata.initialization}; relative to {metadata.climatology}",
+        ha="center",
+        fontsize=8,
+    )
+    figure.savefig(output, dpi=180, bbox_inches="tight", facecolor="white")
+    plt.close(figure)
