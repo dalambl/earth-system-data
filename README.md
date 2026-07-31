@@ -33,6 +33,15 @@ uv run weather-models
 
 Add a runtime or development dependency with `uv add` or `uv add --dev`.
 
+## Installed data stack
+
+- Vector data and coordinate systems: GeoPandas, Shapely, PyProj, and Pyogrio
+- Raster data: Rasterio and rioxarray
+- Weather formats: xarray, NetCDF4, cfgrib, and the bundled ecCodes runtime
+- Large datasets: Dask arrays and Zarr
+- Meteorological and regional analysis: MetPy and regionmask
+- Map diagnostics: Cartopy and Matplotlib
+
 ## Layout
 
 - `src/earth_system_data/`: installable package and model code
