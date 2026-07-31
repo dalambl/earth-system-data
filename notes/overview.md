@@ -11,7 +11,9 @@ geospatial and numerical-weather stack installed. GitHub Actions now runs
 locked dependency, formatting, lint, type, test, and import smoke checks on
 pull requests and pushes to `main`. A first long-range source survey
 identifies C3S seasonal forecasts as the common raw-data route, with NOAA
-CFSv2 and ECMWF extended-range as priority complementary feeds.
+CFSv2 and ECMWF extended-range as priority complementary feeds. The latest
+CFSv2 E3 ensemble has been rendered as monthly temperature and precipitation
+anomaly maps for CONUS and Canada.
 
 ## Plan
 
@@ -28,3 +30,4 @@ CFSv2 and ECMWF extended-range as priority complementary feeds.
 | [010](010-geospatial-stack.md) | Geospatial stack | Added vector, raster, NetCDF/GRIB, chunked-array, meteorological, regional-mask, and map-plotting dependencies, including the native ecCodes runtime for cfgrib. |
 | [011](011-long-range-forecast-sources.md) | Long-range forecast sources | Compared NOAA, ECMWF, C3S, Met Office, DWD, JMA, and BoM products at one-month-plus horizons; identified data access, history, formats, variables, and initial adapter priorities. |
 | [012](012-ci.md) | Continuous integration | Added a locked uv/GitHub Actions workflow for formatting, linting, type checking, tests, and geospatial/NWP import smoke tests. |
+| [013](013-cfsv2-monthly-conus-canada-heatmaps.md) | CFSv2 monthly anomaly maps | Downloaded the latest CFSv2 E3 ensemble-mean fields and rendered separate monthly CONUS/Canada 2 m temperature and precipitation anomaly heatmaps. |
