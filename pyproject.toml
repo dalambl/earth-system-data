@@ -6,6 +6,7 @@ readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
     "cartopy>=0.25.0",
+    "cdsapi>=0.7.7",
     "cfgrib>=0.9.15.1",
     "dask[array]>=2026.7.1",
     "eccodeslib>=2.48.0.26",
@@ -30,6 +31,8 @@ dependencies = [
 [project.scripts]
 main = "earth_system_data.cli:main"
 weather-models = "earth_system_data.cli:main"
+refresh-forecasts = "earth_system_data.refresh:main"
+forecast-site = "earth_system_data.site:main"
 
 [dependency-groups]
 dev = [

@@ -37,11 +37,27 @@ type checking, tests, and geospatial/NWP import smoke tests.
 
 Add a runtime or development dependency with `uv add` or `uv add --dev`.
 
+## Local forecast site
+
+Refresh the latest local CFSv2 artifacts, then serve the browser site on your
+machine:
+
+```bash
+uv run refresh-forecasts
+uv run forecast-site
+```
+
+Open <http://127.0.0.1:8000>. The refresh downloads the latest CPC CFSv2 E3
+monthly anomaly fields into Git-ignored `data/`, writes a per-run Zarr store,
+and creates static CONUS maps. The ECMWF SEAS5 source profile is visible in the
+site; its live refresh will use the CDS API after local credentials are added.
+
 ## Installed data stack
 
 - Vector data and coordinate systems: GeoPandas, Shapely, PyProj, and Pyogrio
 - Raster data: Rasterio and rioxarray
 - Weather formats: xarray, NetCDF4, cfgrib, and the bundled ecCodes runtime
+- Seasonal data access: CDS API client (`cdsapi`)
 - Large datasets: Dask arrays and Zarr
 - Meteorological and regional analysis: MetPy and regionmask
 - Map diagnostics: Cartopy and Matplotlib

@@ -1,0 +1,40 @@
+from datetime import UTC
+
+from earth_system_data.catalog import load_catalog, write_catalog
+from earth_system_data.cfsv2 import _run_id
+from earth_system_data.models import ForecastVariable, ForecastView, MapArtifact
+from earth_system_data.site import build_site
+
+
+def test_cfsv2_run_id_uses_latest_ensemble_window() -> None:
+    assert _run_id("Jul. 21-30 2026") == "cfsv2-e3-20260721-20260730"
+    assert _run_id("20260721 - 20260730") == "cfsv2-e3-20260721-20260730"
+
+
+def test_catalog_persists_map_artifacts_and_source_profiles(tmp_path) -> None:
+    artifact = MapArtifact(
+        source_id="cfsv2-e3",
+        variable=ForecastVariable.TEMPERATURE,
+        view=ForecastView.ANOMALY,
+        valid_month="2026-08",
+        path="maps/temperature/anomaly/2026-08/cfsv2-e3.png",
+        run_id="cfsv2-e3-20260721-20260730",
+        initialization="Jul. 21-30 2026",
+        climatology="1991-2020",
+        member_treatment="CPC-published 40-member E3 ensemble mean",
+    )
+
+    catalog = write_catalog(tmp_path, [artifact])
+
+    assert catalog.generated_at.tzinfo is UTC
+    assert [source.id for source in catalog.sources] == ["cfsv2-e3", "ecmwf-seas5"]
+    assert load_catalog(tmp_path).artifacts == [artifact]
+
+
+def test_site_builds_without_a_refresh(tmp_path) -> None:
+    output = build_site(tmp_path)
+
+    assert (output / "catalog.json").exists()
+    assert (output / "index.html").exists()
+    assert (output / "app.js").exists()
+    assert (output / "style.css").exists()
