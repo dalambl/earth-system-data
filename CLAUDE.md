@@ -19,6 +19,11 @@ This is an experimental/research application, not a library.
 * **Important:** Always run all checks before committing: `uv run ruff format && uv run ruff check --fix && uv run ty check`
 * Use `uv run ...` to run python commands in the environment. Do not call `python3` directly.
 
+The runtime environment includes GeoPandas/Shapely/PyProj for vector data,
+Rasterio/rioxarray for rasters, NetCDF4/cfgrib/Zarr/Dask for weather datasets,
+and MetPy/regionmask/Cartopy for meteorological and regional analysis. The
+`eccodeslib` dependency supplies the native ecCodes runtime needed by cfgrib.
+
 ### Commit practices
 
 * Make atomic commits — one logical change per commit.

@@ -6,8 +6,8 @@ target regions, and producing signals for hydrology and energy-demand work.
 
 ## Current status
 
-**2026-07-31** — The repository was reset from the previous investment-platform
-prototype into a uv-managed Python 3.13 project. The package and checks are
+**2026-07-31** — The repository is a uv-managed Python 3.13 project with a
+geospatial and numerical-weather stack installed. The package and checks are
 bootstrapped; source-specific ingestion and forecast models are next.
 
 ## Plan
@@ -21,3 +21,4 @@ bootstrapped; source-specific ingestion and forecast models are next.
 | # | Topic | Summary |
 |---|-------|---------|
 | [009](009-weather-project-bootstrap.md) | Weather project bootstrap | Replaced the old investment-project metadata with a uv-managed weather-model package, baseline checks, and a small forecast-run contract. |
+| [010](010-geospatial-stack.md) | Geospatial stack | Added vector, raster, NetCDF/GRIB, chunked-array, meteorological, regional-mask, and map-plotting dependencies, including the native ecCodes runtime for cfgrib. |
