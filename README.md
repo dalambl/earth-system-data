@@ -31,6 +31,10 @@ Run the package entrypoint:
 uv run weather-models
 ```
 
+Pull requests and pushes to `main` run the same checks in GitHub Actions via
+`.github/workflows/ci.yml`: locked dependency installation, formatting, lint,
+type checking, tests, and geospatial/NWP import smoke tests.
+
 Add a runtime or development dependency with `uv add` or `uv add --dev`.
 
 ## Installed data stack

@@ -16,6 +16,7 @@ This is an experimental/research application, not a library.
 * Lint: `uv run ruff check [--fix]`
 * Format: `uv run ruff format`
 * Run the application: `uv run weather-models` (or `uv run main`)
+* CI-equivalent checks: `uv sync --locked --dev && uv run ruff format --check && uv run ruff check && uv run ty check && uv run pytest`
 * **Important:** Always run all checks before committing: `uv run ruff format && uv run ruff check --fix && uv run ty check`
 * Use `uv run ...` to run python commands in the environment. Do not call `python3` directly.
 
