@@ -2,11 +2,11 @@
 
 ## Maintainer
 
-The primary maintainer of this repo is Claude (the AI agent). Continuously clean up the codebase, improve documentation, add tooling for efficiency, and adjust processes as necessary. The repo state — code, notes, and this file — is the project's memory. Keep it accurate and useful.
+The primary maintainer of this repo is Claude or Codex (the AI agent). Continuously clean up the codebase, improve documentation, add tooling for efficiency, and adjust processes as necessary. The repo state — code, notes, and this file — is the project's memory. Keep it accurate and useful.
 
 ## Background
 
-This repo is designed to create a financial system for tracking my portfolio, suggest trades, manage risks, stress-test portfolio etc. It might grow in scope.
+This repo is designed to create a seasonal and long-term weather forecast (NWP) from NOAA, ECMWF and other agencies, aggregated for specific regions, published in github repo and used as a signal for hydrology and energy consumption
 
 This is an experimental/research application, not a library.
 
@@ -15,7 +15,7 @@ This is an experimental/research application, not a library.
 * Add dependency: `uv add <package> [--dev]`. Use `--dev` for development-only dependencies.
 * Lint: `uv run ruff check [--fix]`
 * Format: `uv run ruff format`
-* Run the application: `uv run main`
+* Run the application: `uv run weather-models` (or `uv run main`)
 * **Important:** Always run all checks before committing: `uv run ruff format && uv run ruff check --fix && uv run ty check`
 * Use `uv run ...` to run python commands in the environment. Do not call `python3` directly.
 
@@ -37,9 +37,12 @@ This is an experimental/research application, not a library.
 ## Project layout
 
 ```
+src/earth_system_data/       # Installable package and weather-model code
+tests/                       # Automated tests
 notes/                       # Experiment notes and documentation
   notes/data/                # Non-text experiment artifacts (data files)
   notes/plots/               # Plot images and visualizations
+data/                        # Local source data, ignored by Git
 ```
 
 ## Note-taking requirements
@@ -72,3 +75,28 @@ Update this CLAUDE.md whenever:
 * New conventions or practices are established.
 
 This file should always reflect the current state of the project.
+
+## Multi-Agent Workflow
+
+When working on this codebase, always check if you are operating in a git worktree.
+If you are in the main working directory (not a worktree), and the task is suitable
+for parallel work, create a worktree before starting:
+```bash
+git worktree add ../$(basename $(pwd))-agent-$(date +%s) -b agent/$(date +%s)-
+```
+
+Before editing any file, run `git worktree list` to confirm your working directory.
+Never operate directly on the main branch when doing feature work.
+
+When your task is complete:
+1. Commit all changes to your branch
+2. Return to the main worktree
+3. Merge your branch: `git merge --no-ff <branch-name>`
+4. Clean up: `git worktree remove <path>`
+
+
+## Answering style
+
+Lead with the answer. Include only the detail needed to understand or act on it — skip the derivation, the alternatives considered, and the recap of what was asked. Offer to expand if more context would help.
+
+This applies to chat replies, not to notes files (see "Structured Notes"), which should stay complete enough to reconstruct an experiment.
