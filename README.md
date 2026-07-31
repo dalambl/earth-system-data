@@ -1,1 +1,41 @@
-Investment platform with portfolio tracking and AI research.
+# Earth System Data
+
+Research tooling for ingesting NOAA, ECMWF, and other numerical weather
+prediction products, aggregating forecasts to target regions, and publishing
+signals for hydrology and energy-demand analysis.
+
+This is an experimental application, not a library. The package is intentionally
+small while the data and model interfaces are being established.
+
+## Setup
+
+Install [uv](https://docs.astral.sh/uv/), then create the environment and install
+the locked dependencies:
+
+```bash
+uv sync
+```
+
+Run the checks:
+
+```bash
+uv run ruff format --check
+uv run ruff check
+uv run ty check
+uv run pytest
+```
+
+Run the package entrypoint:
+
+```bash
+uv run weather-models
+```
+
+Add a runtime or development dependency with `uv add` or `uv add --dev`.
+
+## Layout
+
+- `src/earth_system_data/`: installable package and model code
+- `tests/`: automated tests
+- `notes/`: experiment and design notes
+- `data/`: local source data (ignored by Git)
