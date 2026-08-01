@@ -8,7 +8,8 @@ anomaly NetCDF files, derives the run identifier from source metadata, stores
 the exact downloads under `data/raw/`, writes a per-run xarray Zarr dataset,
 renders individual CONUS maps, and creates `data/rendered/catalog.json`.
 
-`forecast-site` serves the generated static site only on `127.0.0.1`. Its
+`forecast-site` serves the generated static site only on `127.0.0.1` and selects
+an available local port by default. Its
 Forecasts tab has separate Temperature and Precipitation views with one route
 per valid month. Its Sources tab gives CFSv2 and SEAS5 catalog-style product
 profiles, including climatology, resolution, ensemble aggregation, and member
