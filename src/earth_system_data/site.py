@@ -23,7 +23,7 @@ def build_site(data_dir: Path) -> Path:
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Serve the local forecast catalog.")
     parser.add_argument("--data-dir", type=Path, default=Path("data"))
-    parser.add_argument("--port", type=int, default=8000)
+    parser.add_argument("--port", type=int, default=0)
     return parser.parse_args()
 
 
@@ -32,5 +32,6 @@ def main() -> None:
     directory = build_site(args.data_dir)
     handler = partial(SimpleHTTPRequestHandler, directory=str(directory))
     server = ThreadingHTTPServer(("127.0.0.1", args.port), handler)
-    print(f"Forecast site available at http://127.0.0.1:{args.port}")
+    port = server.server_address[1]
+    print(f"Forecast site available at http://127.0.0.1:{port}", flush=True)
     server.serve_forever()
