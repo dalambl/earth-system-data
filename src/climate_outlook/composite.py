@@ -49,7 +49,7 @@ def _anomaly_values(data_dir: Path, artifact: MapArtifact) -> xr.DataArray:
         values = dataset[name]
         if "number" in values.dims:
             values = values.mean("number")
-        month = values.sel(valid_month=artifact.valid_month).squeeze(drop=True).load()
+        month = values.sel(valid_month=artifact.valid_month).squeeze().load()
     return month
 
 
