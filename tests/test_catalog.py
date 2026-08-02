@@ -1,7 +1,10 @@
 from datetime import UTC
 
+import numpy as np
+import xarray as xr
+
 from earth_system_data.catalog import load_catalog, write_catalog
-from earth_system_data.cfsv2 import _run_id
+from earth_system_data.cfsv2 import _probability, _run_id
 from earth_system_data.models import ForecastVariable, ForecastView, MapArtifact
 from earth_system_data.site import build_site
 
@@ -9,6 +12,33 @@ from earth_system_data.site import build_site
 def test_cfsv2_run_id_uses_latest_ensemble_window() -> None:
     assert _run_id("Jul. 21-30 2026") == "cfsv2-e3-20260721-20260730"
     assert _run_id("20260721 - 20260730") == "cfsv2-e3-20260721-20260730"
+
+
+def test_probability_uses_the_most_likely_cpc_category(tmp_path) -> None:
+    values = np.array([[[[[70.0, 20.0, 10.0]]]]])
+    dataset = xr.Dataset(
+        {
+            "proba": (("ens", "time", "lev", "lat", "lon"), values),
+            "probb": (("ens", "time", "lev", "lat", "lon"), np.array([[[[[20.0, 80.0, 10.0]]]]])),
+            "probn": (("ens", "time", "lev", "lat", "lon"), np.array([[[[[10.0, 0.0, 90.0]]]]])),
+        },
+        coords={
+            "ens": [1],
+            "time": ["2026-08-01"],
+            "lev": [1],
+            "lat": [40],
+            "lon": [250, 251, 252],
+        },
+    )
+    dataset.proba.attrs = {"initial_time": "20260731", "climatoloy_period": "19912020"}
+    path = tmp_path / "probability.nc"
+    dataset.to_netcdf(path)
+
+    probability, initialization, climatology = _probability(path, ForecastVariable.TEMPERATURE)
+
+    assert probability.values.tolist() == [[[70.0, -80.0, 0.0]]]
+    assert initialization == "20260731"
+    assert climatology == "19912020"
 
 
 def test_catalog_persists_map_artifacts_and_source_profiles(tmp_path) -> None:

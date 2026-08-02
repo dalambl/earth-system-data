@@ -17,13 +17,23 @@ treatment.
 
 The current CFSv2 CPC E3 endpoint provides published ensemble-mean anomalies,
 so the local site correctly exposes anomaly maps only. It does not imply a
-probability or spread product. The CDS client is installed for SEAS5, but no
-local CDS credential file is configured, so live ECMWF data has not been
-downloaded.
+probability or spread product. The refresh also retrieves CPC's separate,
+provider-published next-calendar-month below/near/above-normal probability
+fields for temperature and precipitation. The probability map colours the most
+likely category (red=above, blue=below, gray=near normal); it is available only
+for that product's valid month. Member agreement remains visibly unavailable
+until member-resolved fields are retrieved.
+
+Every configured source now has a card in every map-grid view. The SEAS5 card
+states that no map is installed and directs the user to its source details,
+rather than silently disappearing. The CDS client is installed, but no local
+CDS credential file is configured, so live ECMWF data has not been downloaded.
 
 ## Verification
 
 The refresh completed against the live CPC endpoint for the E3 run initialized
 2026-07-21 through 2026-07-30. It generated 12 artifacts: August 2026 through
-January 2027 for both temperature and precipitation. Ruff, ty, and five pytest
-tests pass. The local HTTP server returned the site and catalog successfully.
+January 2027 for both temperature and precipitation. The current CPC daily
+probability product added two September 2026 artifacts. Ruff, ty, and six
+pytest tests pass. The local HTTP server returned the site and catalog
+successfully.
