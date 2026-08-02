@@ -30,6 +30,7 @@ CFSV2_PROFILE = SourceProfile(
         "Unavailable: the published E3 fields are means, not member-resolved inputs. The "
         "catalog will not infer agreement from them."
     ),
+    wind="Unavailable: the configured CPC E3 inputs do not include member-resolved wind.",
     climatology="CFSv2 1991–2020 hindcast climatology",
     climatology_definition=(
         "The provider's CFSv2 hindcast reference, recorded from each downloaded product's "
@@ -77,6 +78,10 @@ SEAS5_PROFILE = SourceProfile(
         "The uncalibrated signed difference between members above and below model climate. "
         "Positive values favour above-climate members; negative values favour below-climate."
     ),
+    wind=(
+        "A 10 m member-mean u/v anomaly overlay is available on SEAS5 anomaly maps. Arrows "
+        "point toward the direction of flow and are not 850-hPa winds."
+    ),
     climatology="Lead- and location-matched SEAS5 seasonal model climate",
     climatology_definition=(
         "CDS postprocessed anomalies use the matching SEAS5 model/reforecast climate for "
@@ -123,6 +128,7 @@ EXTENDED_RANGE_PROFILE = SourceProfile(
         "Unavailable until member-resolved weekly values are locally retained. If added, it "
         "will be labelled as uncalibrated member agreement rather than probability."
     ),
+    wind="Planned: use 850-hPa member-mean u/v only after compatible fields are retrieved.",
     climatology="ECMWF extended-range model climate derived from reforecasts",
     climatology_definition=(
         "The matching weekly, lead-dependent extended-range reforecast climate used by ECMWF "
@@ -168,6 +174,7 @@ GLOSEA6_PROFILE = SourceProfile(
         "Unavailable until member-resolved values are retained. Any future agreement product "
         "will remain distinct from calibrated/provider probability."
     ),
+    wind="Planned: use 850-hPa member-mean u/v only after compatible fields are retrieved.",
     climatology="Matching GloSea6 hindcast/model climate",
     climatology_definition=(
         "GloSea6 uses a forecast and hindcast ensemble for calibration and skill assessment. "
@@ -213,6 +220,7 @@ COMPOSITE_PROFILE = SourceProfile(
     agreement=(
         "Unavailable until multiple sources provide compatible member-resolved agreement inputs."
     ),
+    wind="Unavailable: no multi-source wind blend is defined.",
     climatology="Retains each contributing source's native model climate",
     climatology_definition=(
         "This product does not claim a new common observed normal. Its receipt identifies the "

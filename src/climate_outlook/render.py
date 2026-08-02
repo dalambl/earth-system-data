@@ -31,6 +31,13 @@ class RenderMetadata:
     climatology: str
 
 
+@dataclass(frozen=True)
+class WindOverlay:
+    u: xr.DataArray
+    v: xr.DataArray
+    description: str = "10 m member-mean wind; arrows point toward the direction of flow"
+
+
 STYLES = {
     ForecastVariable.TEMPERATURE: RenderStyle(
         title="2 m temperature anomaly",
@@ -109,8 +116,9 @@ def render_anomaly(
     variable: ForecastVariable,
     output: Path,
     metadata: RenderMetadata,
+    wind: WindOverlay | None = None,
 ) -> None:
-    render_map(values, STYLES[variable], output, metadata)
+    render_map(values, STYLES[variable], output, metadata, wind)
 
 
 def render_probability(values: xr.DataArray, output: Path, metadata: RenderMetadata) -> None:
@@ -130,6 +138,7 @@ def render_map(
     style: RenderStyle,
     output: Path,
     metadata: RenderMetadata,
+    wind: WindOverlay | None = None,
 ) -> None:
     output.parent.mkdir(parents=True, exist_ok=True)
     projection = ccrs.LambertConformal(central_longitude=-98, central_latitude=38)
@@ -156,13 +165,34 @@ def render_map(
         shading="auto",
         transform=ccrs.PlateCarree(),
     )
+    if wind:
+        step = max(1, max(wind.u.sizes["latitude"], wind.u.sizes["longitude"]) // 20)
+        u = wind.u.isel(latitude=slice(None, None, step), longitude=slice(None, None, step))
+        v = wind.v.isel(latitude=slice(None, None, step), longitude=slice(None, None, step))
+        axis.quiver(
+            u.longitude,
+            u.latitude,
+            u,
+            v,
+            color="#202020",
+            scale=180,
+            width=0.002,
+            transform=ccrs.PlateCarree(),
+        )
     month = values.valid_month.dt.strftime("%B %Y").item()
     axis.set_title(f"{metadata.source_name} · {month}", fontsize=13, weight="bold")
     figure.colorbar(mesh, ax=axis, shrink=0.82, pad=0.03, extend="both", label=style.unit)
     figure.text(
         0.5,
         0.01,
-        f"{style.title}; initialized {metadata.initialization}; relative to {metadata.climatology}",
+        "\n".join(
+            part
+            for part in [
+                f"{style.title}; initialized {metadata.initialization}; relative to {metadata.climatology}",
+                wind.description if wind else None,
+            ]
+            if part
+        ),
         ha="center",
         fontsize=8,
     )

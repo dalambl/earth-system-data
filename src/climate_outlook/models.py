@@ -24,6 +24,7 @@ class ForecastView(StrEnum):
     ANOMALY = "anomaly"
     PROBABILITY = "probability"
     AGREEMENT = "agreement"
+    WIND = "wind"
 
 
 class SourceProfile(BaseModel):
@@ -44,6 +45,7 @@ class SourceProfile(BaseModel):
     mean_anomaly: str = Field(min_length=1)
     probability: str = Field(min_length=1)
     agreement: str = Field(min_length=1)
+    wind: str = Field(min_length=1)
     climatology: str = Field(min_length=1)
     climatology_definition: str = Field(min_length=1)
     available_variables: list[str]

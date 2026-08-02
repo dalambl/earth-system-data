@@ -24,6 +24,7 @@ const sourceCard = (source) => `
       <dt>Mean anomaly</dt><dd>${escapeHtml(source.mean_anomaly)}</dd>
       <dt>Probability</dt><dd>${escapeHtml(source.probability)}</dd>
       <dt>Member agreement</dt><dd>${escapeHtml(source.agreement)}</dd>
+      <dt>Wind</dt><dd>${escapeHtml(source.wind)}</dd>
       <dt>Climatology</dt><dd>${escapeHtml(source.climatology)}</dd>
       <dt>Climatology definition</dt><dd>${escapeHtml(source.climatology_definition)}</dd>
       <dt>Variables</dt><dd>${source.available_variables.length ? source.available_variables.map(escapeHtml).join(", ") : "Recorded from the latest local CDS request."}</dd>
@@ -62,8 +63,8 @@ const renderForecasts = (catalog) => {
   const title = variable === "temperature" ? "Temperature" : "Precipitation";
   const issueLinks = issueMonths.map((item) => `<a class="${item === issue ? "selected" : ""}" href="${link({ tab: "forecasts", variable, issue: item, view })}">${item}</a>`).join("");
   const pageLinks = viewMonths.map((item) => `<a class="${item === month ? "selected" : ""}" href="${link({ tab: "forecasts", variable, issue, month: item, view })}">${item}</a>`).join("");
-  const viewLinks = ["anomaly", "probability", "agreement"].map((item) => {
-    const label = item === "anomaly" ? "Mean anomaly" : item === "probability" ? "Probability" : "Member agreement";
+  const viewLinks = ["anomaly", "probability", "agreement", "wind"].map((item) => {
+    const label = item === "anomaly" ? "Mean anomaly" : item === "probability" ? "Probability" : item === "agreement" ? "Member agreement" : "Mean anomaly + wind";
     const targetMonths = issueArtifacts
       .filter((artifact) => artifact.view === item)
       .map((artifact) => artifact.valid_month);

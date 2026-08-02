@@ -15,6 +15,7 @@ from climate_outlook.seas5 import (
     _latest_initialization,
     _member_agreement,
     _member_anomalies,
+    _wind_members,
 )
 from climate_outlook.site import build_site
 
@@ -62,6 +63,14 @@ def test_seas5_member_anomalies_use_cds_model_climate_and_units(tmp_path) -> Non
                 ("number", "forecast_reference_time", "forecastMonth", "latitude", "longitude"),
                 np.array([[[[[1e-6]]]], [[[[2e-6]]]]]),
             ),
+            "u10a": (
+                ("number", "forecast_reference_time", "forecastMonth", "latitude", "longitude"),
+                np.array([[[[[1.0]]]], [[[[3.0]]]]]),
+            ),
+            "v10a": (
+                ("number", "forecast_reference_time", "forecastMonth", "latitude", "longitude"),
+                np.array([[[[[2.0]]]], [[[[4.0]]]]]),
+            ),
         },
         coords={
             "number": [0, 1],
@@ -84,6 +93,12 @@ def test_seas5_member_anomalies_use_cds_model_climate_and_units(tmp_path) -> Non
     np.testing.assert_allclose(precipitation.values, [[[[86.4]]], [[[172.8]]]])
     assert _dominant_member_probability(temperature).values.item() == 100
     assert _member_agreement(temperature).values.item() == 100
+
+    u, v = _wind_members(path)
+    assert u.attrs["units"] == "m/s"
+    assert v.attrs["units"] == "m/s"
+    assert u.values.tolist() == [[[[1.0]]], [[[3.0]]]]
+    assert v.values.tolist() == [[[[2.0]]], [[[4.0]]]]
 
 
 def test_seas5_uses_previous_month_before_the_sixth_release_day() -> None:
@@ -118,6 +133,7 @@ def test_catalog_persists_map_artifacts_and_source_profiles(tmp_path) -> None:
     assert all(source.mean_anomaly for source in catalog.sources)
     assert all(source.probability for source in catalog.sources)
     assert all(source.agreement for source in catalog.sources)
+    assert all(source.wind for source in catalog.sources)
     assert all(source.climatology_definition for source in catalog.sources)
     assert load_catalog(tmp_path).artifacts == [artifact]
 
