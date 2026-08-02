@@ -6,6 +6,12 @@ target regions, and producing signals for hydrology and energy-demand work.
 
 ## Current status
 
+**2026-08-02** — Technical reconnaissance of the related
+[dynamical.org](https://dynamical.org) platform has been recorded in
+`016-dynamical-org-technical-report.md`. Its public site is a Cloudflare Pages
+static build, backed by Cloudflare R2 metadata/assets and public AWS S3
+Icechunk/Zarr weather stores.
+
 **2026-07-31** — The repository is a uv-managed Python 3.13 project with a
 geospatial and numerical-weather stack installed. GitHub Actions now runs
 locked dependency, formatting, lint, type, test, and import smoke checks on
@@ -43,3 +49,4 @@ CDS API credentials.
 | [013](013-cfsv2-monthly-conus-canada-heatmaps.md) | CFSv2 monthly anomaly maps | Downloaded the latest CFSv2 E3 ensemble-mean fields and rendered separate monthly CONUS/Canada 2 m temperature and precipitation anomaly heatmaps. |
 | [014](014-local-conus-forecast-website-plan.md) | Local CONUS forecast website plan | Defines extensible source adapters, all-source variable/month forecast pages, source profiles with member-treatment detail, and raw-plus-Zarr storage for all available source variables. |
 | [015](015-local-cfsv2-site.md) | Local CFSv2 site | Added live CFSv2 E3 anomaly and CPC native probability refreshes, Zarr normalization, static CONUS map rendering, source-aware unavailable states, and a localhost Forecasts/Sources site. |
+| [016](016-dynamical-org-technical-report.md) | dynamical.org technical report | Documents the public site's static Eleventy/Cloudflare architecture, its STAC/R2 metadata layer, AWS Icechunk/Zarr weather-data storage, and the separate Kubernetes reformatting pipeline. |
