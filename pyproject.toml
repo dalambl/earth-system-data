@@ -32,6 +32,7 @@ dependencies = [
 climate-outlook = "climate_outlook.cli:main"
 refresh-forecasts = "climate_outlook.refresh:main"
 forecast-site = "climate_outlook.site:main"
+prepare-public-site = "climate_outlook.publish:main"
 
 [dependency-groups]
 dev = [
