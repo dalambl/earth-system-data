@@ -1,4 +1,4 @@
-# Earth System Data
+# Climate Outlook
 
 Research tooling for ingesting NOAA, ECMWF, and other numerical weather
 prediction products, aggregating forecasts to target regions, and publishing
@@ -28,7 +28,7 @@ uv run pytest
 Run the package entrypoint:
 
 ```bash
-uv run weather-models
+uv run climate-outlook
 ```
 
 Pull requests and pushes to `main` run the same checks in GitHub Actions via
@@ -67,7 +67,7 @@ member probabilities and agreement relative to ECMWF's native model climate.
 
 ## Layout
 
-- `src/earth_system_data/`: installable package and model code
+- `src/climate_outlook/`: installable package and model code
 - `tests/`: automated tests
 - `notes/`: experiment and design notes
 - `data/`: local source data (ignored by Git)

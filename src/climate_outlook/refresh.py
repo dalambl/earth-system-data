@@ -3,10 +3,10 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from earth_system_data.catalog import write_catalog
-from earth_system_data.cfsv2 import refresh as refresh_cfsv2
-from earth_system_data.seas5 import refresh as refresh_seas5
-from earth_system_data.site import build_site
+from climate_outlook.catalog import write_catalog
+from climate_outlook.cfsv2 import refresh as refresh_cfsv2
+from climate_outlook.seas5 import refresh as refresh_seas5
+from climate_outlook.site import build_site
 
 
 def parse_args() -> argparse.Namespace:

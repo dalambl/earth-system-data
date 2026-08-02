@@ -7,8 +7,8 @@ import cdsapi
 import pandas as pd
 import xarray as xr
 
-from earth_system_data.models import ForecastVariable, ForecastView, MapArtifact
-from earth_system_data.render import (
+from climate_outlook.models import ForecastVariable, ForecastView, MapArtifact
+from climate_outlook.render import (
     RenderMetadata,
     render_agreement,
     render_anomaly,

@@ -11,7 +11,7 @@ import xarray as xr
 from cartopy.mpl.geoaxes import GeoAxes
 from matplotlib.colors import BoundaryNorm, ListedColormap
 
-from earth_system_data.models import ForecastVariable
+from climate_outlook.models import ForecastVariable
 
 CONUS_EXTENT = (-125, -66, 24, 50)
 

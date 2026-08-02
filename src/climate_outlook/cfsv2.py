@@ -8,8 +8,8 @@ from pathlib import Path
 import httpx
 import xarray as xr
 
-from earth_system_data.models import ForecastVariable, ForecastView, MapArtifact
-from earth_system_data.render import RenderMetadata, render_anomaly, render_probability
+from climate_outlook.models import ForecastVariable, ForecastView, MapArtifact
+from climate_outlook.render import RenderMetadata, render_anomaly, render_probability
 
 CFSV2_URLS = {
     ForecastVariable.TEMPERATURE: "https://www.cpc.ncep.noaa.gov/products/CFSv2/dataInd3/glbT2mMon.nc",

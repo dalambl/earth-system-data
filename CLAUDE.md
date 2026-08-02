@@ -15,7 +15,7 @@ This is an experimental/research application, not a library.
 * Add dependency: `uv add <package> [--dev]`. Use `--dev` for development-only dependencies.
 * Lint: `uv run ruff check [--fix]`
 * Format: `uv run ruff format`
-* Run the application: `uv run weather-models` (or `uv run main`)
+* Run the application: `uv run climate-outlook`
 * Refresh local forecast artifacts: `uv run refresh-forecasts`
 * Serve the local forecast site: `uv run forecast-site`
 * CI-equivalent checks: `uv sync --locked --dev && uv run ruff format --check && uv run ruff check && uv run ty check && uv run pytest`
@@ -46,7 +46,7 @@ and MetPy/regionmask/Cartopy for meteorological and regional analysis. The
 ## Project layout
 
 ```
-src/earth_system_data/       # Installable package and weather-model code
+src/climate_outlook/         # Installable package and weather-model code
 tests/                       # Automated tests
 notes/                       # Experiment notes and documentation
   notes/data/                # Non-text experiment artifacts (data files)
