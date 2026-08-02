@@ -221,3 +221,61 @@ Completion means a visitor can identify geographic extent, forecast issue and
 valid period, source run, climatology, member treatment, contributing sources,
 and data freshness for every displayed map. Raw data and credentials remain
 private, and each public artifact is reproducible from retained provenance.
+
+## Todo
+
+Tick each item as the work lands, and link the notes file that records it.
+
+### 1. Domain and archive foundation
+
+- [ ] Configurable rendering extent, defaulting to 15–60°N / 150–45°W
+- [ ] State, province, coastline, and explicit lat/lon extent on every map
+- [ ] Issue month/year selector, defaulting to the newest local issue
+- [ ] Valid-period selector limited to periods present for the source/variable
+- [ ] Issue and valid period carried in page title, map card, URL, and catalogue
+- [ ] Full selected-run archive: all variables, leads, members, and climatology inputs
+- [ ] Retained provider response, request/URL, checksums, and provider metadata per run
+- [ ] Refresh command reports selected scope and disk use before large downloads
+- [ ] Test fixtures for the archive layout, with no forecast data tracked in Git
+
+### 2. Interpretation contract
+
+- [ ] Structured source-profile schema covering climatology provenance
+- [ ] Mean anomaly labels state provider-published vs member-derived, units, reference
+- [ ] Probability labels state categories, thresholds, and calibration status
+- [ ] Member agreement labelled descriptively, with member count and threshold
+- [ ] Test that a source without calibrated probabilities cannot be labelled as one
+
+### 3. Source expansion
+
+- [ ] ECMWF ENS extended range: source-intake record
+- [ ] ECMWF ENS extended range: adapter, archive, and profile
+- [ ] Met Office GloSea6: source-intake record
+- [ ] Met Office GloSea6: adapter, archive, and profile
+- [ ] Common-hindcast verification over the domain before showing any source ranking
+
+### 4. Optional wind overlay
+
+- [ ] Confirm 850-hPa vector wind availability across the intended source set
+- [ ] Prototype thinned member-mean arrow field with flow-toward legend
+- [ ] Decide to ship or drop the layer after visual review
+
+### 5. Composite research
+
+- [ ] Source-eligibility manifest per variable, month, and view
+- [ ] Documented common display grid and regridding step
+- [ ] Held-out hindcast verification table of past forecasts vs observations
+- [ ] Region/variable/month/lead-dependent source weights
+- [ ] Three composite products published with sources, weights, and exclusions
+- [ ] Equal-weight composite shown only as an explicitly experimental view
+
+### 6. Cloudflare release
+
+- [ ] Public asset inventory with sizes, retention, and cache headers
+- [ ] Production and preview R2 buckets/prefixes, raw inputs excluded
+- [ ] Least-privilege, environment-scoped CDS and R2 secrets
+- [ ] Atomic publication: validate, upload versioned prefix, flip current manifest
+- [ ] Pages previews for pull requests, production for `main`
+- [ ] Public data/provenance page and freshness status
+- [ ] Failed refresh keeps the previous validated forecast visible
+- [ ] Custom domain bound only after cache, rollback, and monitoring checks pass
