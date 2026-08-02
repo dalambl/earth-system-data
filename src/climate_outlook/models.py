@@ -53,6 +53,7 @@ class MapArtifact(BaseModel):
     source_id: str = Field(min_length=1)
     variable: ForecastVariable
     view: ForecastView
+    issue_month: str = Field(pattern=r"^\d{4}-\d{2}$")
     valid_month: str = Field(pattern=r"^\d{4}-\d{2}$")
     path: str = Field(min_length=1)
     run_id: str = Field(min_length=1)

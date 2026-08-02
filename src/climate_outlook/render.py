@@ -13,7 +13,7 @@ from matplotlib.colors import BoundaryNorm, ListedColormap
 
 from climate_outlook.models import ForecastVariable
 
-CONUS_EXTENT = (-125, -66, 24, 50)
+NORTH_AMERICA_60N_EXTENT = (-150, -45, 15, 60)
 
 
 @dataclass(frozen=True)
@@ -132,7 +132,7 @@ def render_map(
     metadata: RenderMetadata,
 ) -> None:
     output.parent.mkdir(parents=True, exist_ok=True)
-    projection = ccrs.LambertConformal(central_longitude=-96, central_latitude=38)
+    projection = ccrs.LambertConformal(central_longitude=-98, central_latitude=38)
     figure, raw_axis = plt.subplots(
         figsize=(8.5, 5.25),
         layout="constrained",
@@ -141,7 +141,7 @@ def render_map(
     axis = cast(GeoAxes, raw_axis)
     cmap = ListedColormap(style.colors)
     norm = BoundaryNorm(style.bounds, cmap.N, extend="both")
-    axis.set_extent(CONUS_EXTENT, crs=ccrs.PlateCarree())
+    axis.set_extent(NORTH_AMERICA_60N_EXTENT, crs=ccrs.PlateCarree())
     axis.add_feature(cfeature.LAND.with_scale("50m"), facecolor="#f5f2ec")
     axis.add_feature(cfeature.OCEAN.with_scale("50m"), facecolor="#d8e5eb")
     axis.add_feature(cfeature.BORDERS.with_scale("50m"), linewidth=0.5)

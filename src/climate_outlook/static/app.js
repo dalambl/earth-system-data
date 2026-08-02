@@ -42,25 +42,30 @@ const renderForecasts = (catalog) => {
   const variable = params.get("variable") || "temperature";
   const view = params.get("view") || "anomaly";
   const variableArtifacts = catalog.artifacts.filter((artifact) => artifact.variable === variable);
-  const months = [...new Set(variableArtifacts.map((artifact) => artifact.valid_month))].sort();
+  const issueMonths = [...new Set(variableArtifacts.map((artifact) => artifact.issue_month))]
+    .sort()
+    .reverse();
+  const issue = params.get("issue") || issueMonths[0];
+  const issueArtifacts = variableArtifacts.filter((artifact) => artifact.issue_month === issue);
   const viewMonths = [...new Set(
-    variableArtifacts
+    issueArtifacts
       .filter((artifact) => artifact.view === view)
       .map((artifact) => artifact.valid_month),
   )].sort();
-  const month = params.get("month") || viewMonths[0] || months[0];
-  const artifacts = variableArtifacts.filter(
+  const month = params.get("month") || viewMonths[0];
+  const artifacts = issueArtifacts.filter(
     (artifact) => artifact.valid_month === month && artifact.view === view,
   );
   const title = variable === "temperature" ? "Temperature" : "Precipitation";
-  const pageLinks = months.map((item) => `<a class="${item === month ? "selected" : ""}" href="${link({ tab: "forecasts", variable, month: item, view })}">${item}</a>`).join("");
+  const issueLinks = issueMonths.map((item) => `<a class="${item === issue ? "selected" : ""}" href="${link({ tab: "forecasts", variable, issue: item, view })}">${item}</a>`).join("");
+  const pageLinks = viewMonths.map((item) => `<a class="${item === month ? "selected" : ""}" href="${link({ tab: "forecasts", variable, issue, month: item, view })}">${item}</a>`).join("");
   const viewLinks = ["anomaly", "probability", "agreement"].map((item) => {
     const label = item === "anomaly" ? "Mean anomaly" : item === "probability" ? "Probability" : "Member agreement";
-    const targetMonths = variableArtifacts
+    const targetMonths = issueArtifacts
       .filter((artifact) => artifact.view === item)
       .map((artifact) => artifact.valid_month);
     const targetMonth = targetMonths.includes(month) ? month : targetMonths.sort()[0] || month;
-    return `<a class="${item === view ? "selected" : ""}" href="${link({ tab: "forecasts", variable, month: targetMonth, view: item })}">${label}</a>`;
+    return `<a class="${item === view ? "selected" : ""}" href="${link({ tab: "forecasts", variable, issue, month: targetMonth, view: item })}">${label}</a>`;
   }).join("");
   const artifactBySource = new Map(artifacts.map((artifact) => [artifact.source_id, artifact]));
   const cards = catalog.sources.map((source) => {
@@ -78,19 +83,20 @@ const renderForecasts = (catalog) => {
       <div><p class="eyebrow">${escapeHtml(source.provider)}</p><h2>${escapeHtml(source.name)}</h2></div>
       <img src="${escapeHtml(artifact.path)}" alt="${escapeHtml(title)} forecast map from ${escapeHtml(source.name)} for ${escapeHtml(month)}">
       <p>${escapeHtml(artifact.member_treatment)}</p>
-      <p class="muted">Run: ${escapeHtml(artifact.initialization)} · Climatology: ${escapeHtml(artifact.climatology)}</p>
+      <p class="muted">Issued: ${escapeHtml(artifact.issue_month)} · Run: ${escapeHtml(artifact.initialization)} · Climatology: ${escapeHtml(artifact.climatology)}</p>
     </article>`;
   }).join("");
   app.innerHTML = `
     <section class="intro">
       <p class="eyebrow">Latest local refresh: ${new Date(catalog.generated_at).toLocaleString()}</p>
       <h1>${title} forecasts</h1>
-      <p>Compare every locally available source for one valid month.</p>
+      <p>Compare every locally available source for one issue time and valid period.</p>
     </section>
     <nav class="subnav" aria-label="Forecast variable">
-      <a class="${variable === "temperature" ? "selected" : ""}" href="${link({ tab: "forecasts", variable: "temperature" })}">Temperature</a>
-      <a class="${variable === "precipitation" ? "selected" : ""}" href="${link({ tab: "forecasts", variable: "precipitation" })}">Precipitation</a>
+      <a class="${variable === "temperature" ? "selected" : ""}" href="${link({ tab: "forecasts", variable: "temperature", issue })}">Temperature</a>
+      <a class="${variable === "precipitation" ? "selected" : ""}" href="${link({ tab: "forecasts", variable: "precipitation", issue })}">Precipitation</a>
     </nav>
+    <nav class="subnav months" aria-label="Forecast issue month">${issueLinks || "No locally refreshed issues yet."}</nav>
     <nav class="subnav months" aria-label="Valid month">${pageLinks || "No locally refreshed maps yet."}</nav>
     <nav class="subnav" aria-label="Forecast view">${viewLinks}</nav>
     <section class="map-grid">${cards || `<p class="empty">No locally refreshed maps are available yet.</p>`}</section>`;

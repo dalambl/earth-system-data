@@ -37,6 +37,10 @@ def _run_id(initialization: datetime) -> str:
     return f"{SOURCE_ID}-{initialization:%Y%m}"
 
 
+def _issue_month(initialization: str) -> str:
+    return pd.Timestamp(initialization).strftime("%Y-%m")
+
+
 def _raw_run_dir(data_dir: Path, initialization: datetime) -> Path:
     run_dir = data_dir / "raw" / SOURCE_ID / _run_id(initialization)
     output = run_dir / "anomaly-members.nc"
@@ -138,6 +142,7 @@ def _artifacts_for_variable(
         ForecastView.AGREEMENT: lambda values, path: render_agreement(values, path, metadata),
     }
     artifacts: list[MapArtifact] = []
+    issue_month = _issue_month(initialization)
     for view, values in [
         (ForecastView.ANOMALY, mean),
         (ForecastView.PROBABILITY, probability),
@@ -147,7 +152,12 @@ def _artifacts_for_variable(
             month_values = values.sel(valid_month=month)
             valid_month = pd.Timestamp(month_values.valid_month.item()).strftime("%Y-%m")
             relative_path = (
-                Path("maps") / variable.value / view.value / valid_month / f"{SOURCE_ID}.png"
+                Path("maps")
+                / variable.value
+                / view.value
+                / issue_month
+                / valid_month
+                / f"{SOURCE_ID}.png"
             )
             renderers[view](month_values, data_dir / "rendered" / relative_path)
             artifacts.append(
@@ -155,6 +165,7 @@ def _artifacts_for_variable(
                     source_id=SOURCE_ID,
                     variable=variable,
                     view=view,
+                    issue_month=issue_month,
                     valid_month=valid_month,
                     path=relative_path.as_posix(),
                     run_id=run_id,
