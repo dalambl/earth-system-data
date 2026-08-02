@@ -186,6 +186,55 @@ GLOSEA6_PROFILE = SourceProfile(
     ),
 )
 
+COMPOSITE_PROFILE = SourceProfile(
+    id="multi-source-experimental",
+    name="Experimental multi-source blend",
+    provider="Climate Outlook",
+    description=(
+        "An experimental comparison product that combines only compatible locally retained "
+        "inputs and publishes a receipt of the contributing source runs and weights."
+    ),
+    source_url="https://github.com/dalambl/climate-outlook",
+    documentation_url="https://github.com/dalambl/climate-outlook/blob/main/notes/020-forecast-expansion-and-publication-plan.md",
+    native_resolution="No native grid; rendered on the first eligible source grid",
+    delivery_resolution="The grid and source list are recorded in each composite receipt",
+    cadence="Only when at least two compatible source runs share an issue and valid month",
+    horizon="Limited to compatible locally retained inputs",
+    ensemble="No combined ensemble is assumed",
+    aggregation="Experimental equal-weight mean of source-native anomalies",
+    mean_anomaly=(
+        "Available only when at least two eligible anomaly fields share an issue and valid "
+        "month. Current equal weights are experimental, not skill-based."
+    ),
+    probability=(
+        "Unavailable until compatible calibrated or member-derived tercile probabilities and "
+        "verification-based weights are installed."
+    ),
+    agreement=(
+        "Unavailable until multiple sources provide compatible member-resolved agreement inputs."
+    ),
+    climatology="Retains each contributing source's native model climate",
+    climatology_definition=(
+        "This product does not claim a new common observed normal. Its receipt identifies the "
+        "climatology used by every contributing source."
+    ),
+    available_variables=[
+        "Experimental: 2 m temperature anomaly",
+        "Experimental: precipitation anomaly",
+    ],
+    status="Experimental; no probability or member-agreement composite is installed",
+    member_treatment=(
+        "Inputs are source-level anomaly means. The product does not pool individual ensemble "
+        "members or reinterpret member agreement as probability."
+    ),
+)
+
 
 def source_profiles() -> list[SourceProfile]:
-    return [CFSV2_PROFILE, SEAS5_PROFILE, EXTENDED_RANGE_PROFILE, GLOSEA6_PROFILE]
+    return [
+        CFSV2_PROFILE,
+        SEAS5_PROFILE,
+        EXTENDED_RANGE_PROFILE,
+        GLOSEA6_PROFILE,
+        COMPOSITE_PROFILE,
+    ]

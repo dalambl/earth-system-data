@@ -6,6 +6,7 @@ import xarray as xr
 
 from climate_outlook.catalog import load_catalog, write_catalog
 from climate_outlook.cfsv2 import _probability, _run_id
+from climate_outlook.composite import combine_mean_anomalies
 from climate_outlook.models import ForecastVariable, ForecastView, MapArtifact
 from climate_outlook.provenance import write_run_manifest
 from climate_outlook.publish import prepare_public_site
@@ -112,6 +113,7 @@ def test_catalog_persists_map_artifacts_and_source_profiles(tmp_path) -> None:
         "ecmwf-seas5",
         "ecmwf-extended-range",
         "met-office-glosea6",
+        "multi-source-experimental",
     ]
     assert all(source.mean_anomaly for source in catalog.sources)
     assert all(source.probability for source in catalog.sources)
@@ -142,6 +144,26 @@ def test_run_manifest_records_request_and_file_checksum(tmp_path) -> None:
             "sha256": "59f0db478528b4c446cfaf3d5b8a358dc500a6d97b29a215ee8c216a2f7174e2",
         }
     ]
+
+
+def test_composite_regrids_and_equally_weights_anomalies() -> None:
+    target = xr.DataArray(
+        [[1.0, 3.0]],
+        coords={"latitude": [40], "longitude": [-100, -99]},
+        dims=("latitude", "longitude"),
+    )
+    other = xr.DataArray(
+        [[3.0, 5.0]],
+        coords={"latitude": [40], "longitude": [-100, -99]},
+        dims=("latitude", "longitude"),
+    )
+
+    composite = combine_mean_anomalies({"first": target, "second": other})
+
+    np.testing.assert_allclose(composite.values, [[2.0, 4.0]])
+    assert composite.attrs["composite_method"] == (
+        "experimental equal-weight mean of source-native anomalies"
+    )
 
 
 def test_site_builds_without_a_refresh(tmp_path) -> None:
