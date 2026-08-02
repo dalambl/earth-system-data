@@ -12,6 +12,10 @@ target regions, and producing signals for hydrology and energy-demand work.
 static build, backed by Cloudflare R2 metadata/assets and public AWS S3
 Icechunk/Zarr weather stores.
 
+**2026-08-02** — The local site now also refreshes ECMWF SEAS5's latest CDS
+postprocessed 51-member anomaly product, rendering CONUS mean anomalies,
+member probabilities, and member-agreement maps through six monthly leads.
+
 **2026-07-31** — The repository is a uv-managed Python 3.13 project with a
 geospatial and numerical-weather stack installed. GitHub Actions now runs
 locked dependency, formatting, lint, type, test, and import smoke checks on
@@ -22,17 +26,13 @@ CFSv2 E3 ensemble has been rendered as monthly temperature and precipitation
 anomaly maps for CONUS and Canada. The agreed first product is a localhost-only
 two-tab CONUS CFSv2/SEAS5 forecast site, with one all-source map grid per
 variable/month, provider-native anomalies, and explicit probability or
-member-agreement treatment. The first local implementation refreshes the live
-CFSv2 E3 anomaly fields into Zarr, renders monthly maps plus the CPC native
-next-month probability maps, and serves the two-tab site; SEAS5 awaits local
-CDS API credentials.
+member-agreement treatment. The local implementation refreshes live CFSv2 E3
+anomalies plus CPC native next-month probabilities, and ECMWF SEAS5's latest
+postprocessed 51-member anomaly product. It writes per-run Zarr stores, renders
+CONUS monthly maps, and serves the two-tab site.
 
 ## Plan
 
-- Implement the local CONUS CFSv2/SEAS5 forecast site described in
-  `014-local-conus-forecast-website-plan.md`.
-- Add the live SEAS5 adapter, source-variable discovery, and probability or
-  member-agreement layers after CDS credentials are configured locally.
 - Add region definitions and deterministic spatial aggregation after the
   first CONUS product is reproducible.
 - Add model evaluation and publication workflows after local inspection is
@@ -50,3 +50,4 @@ CDS API credentials.
 | [014](014-local-conus-forecast-website-plan.md) | Local CONUS forecast website plan | Defines extensible source adapters, all-source variable/month forecast pages, source profiles with member-treatment detail, and raw-plus-Zarr storage for all available source variables. |
 | [015](015-local-cfsv2-site.md) | Local CFSv2 site | Added live CFSv2 E3 anomaly and CPC native probability refreshes, Zarr normalization, static CONUS map rendering, source-aware unavailable states, and a localhost Forecasts/Sources site. |
 | [016](016-dynamical-org-technical-report.md) | dynamical.org technical report | Documents the public site's static Eleventy/Cloudflare architecture, its STAC/R2 metadata layer, AWS Icechunk/Zarr weather-data storage, and the separate Kubernetes reformatting pipeline. |
+| [017](017-seas5-local-site.md) | Local ECMWF SEAS5 maps | Added a CDS-backed CONUS SEAS5 adapter using postprocessed 51-member anomalies, with mean-anomaly, member-probability, and agreement maps. |
