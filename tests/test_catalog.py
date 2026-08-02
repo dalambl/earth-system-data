@@ -1,3 +1,4 @@
+import json
 from datetime import UTC, datetime
 
 import numpy as np
@@ -6,6 +7,7 @@ import xarray as xr
 from climate_outlook.catalog import load_catalog, write_catalog
 from climate_outlook.cfsv2 import _probability, _run_id
 from climate_outlook.models import ForecastVariable, ForecastView, MapArtifact
+from climate_outlook.provenance import write_run_manifest
 from climate_outlook.seas5 import (
     _dominant_member_probability,
     _latest_initialization,
@@ -105,7 +107,35 @@ def test_catalog_persists_map_artifacts_and_source_profiles(tmp_path) -> None:
 
     assert catalog.generated_at.tzinfo is UTC
     assert [source.id for source in catalog.sources] == ["cfsv2-e3", "ecmwf-seas5"]
+    assert all(source.mean_anomaly for source in catalog.sources)
+    assert all(source.probability for source in catalog.sources)
+    assert all(source.agreement for source in catalog.sources)
+    assert all(source.climatology_definition for source in catalog.sources)
     assert load_catalog(tmp_path).artifacts == [artifact]
+
+
+def test_run_manifest_records_request_and_file_checksum(tmp_path) -> None:
+    raw = tmp_path / "raw.nc"
+    raw.write_bytes(b"forecast")
+
+    write_run_manifest(
+        tmp_path,
+        source_id="example",
+        run_id="example-202607",
+        initialization="2026-07-01",
+        climatology="example model climate",
+        request={"url": "https://example.test/forecast.nc"},
+    )
+
+    manifest = json.loads((tmp_path / "manifest.json").read_text())
+    assert manifest["request"]["url"] == "https://example.test/forecast.nc"
+    assert manifest["files"] == [
+        {
+            "path": "raw.nc",
+            "bytes": 8,
+            "sha256": "59f0db478528b4c446cfaf3d5b8a358dc500a6d97b29a215ee8c216a2f7174e2",
+        }
+    ]
 
 
 def test_site_builds_without_a_refresh(tmp_path) -> None:

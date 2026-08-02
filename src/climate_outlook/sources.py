@@ -18,7 +18,23 @@ CFSV2_PROFILE = SourceProfile(
     horizon="Approximately nine months",
     ensemble="40 members in E3",
     aggregation="CPC-published monthly E3 ensemble mean",
+    mean_anomaly=(
+        "A CPC-published mean of the latest 10-day, 40-member E3 window; it is not "
+        "recomputed by this application."
+    ),
+    probability=(
+        "CPC's next-month below/near/above-normal product is provider-published. Colours "
+        "identify the most likely category and its probability."
+    ),
+    agreement=(
+        "Unavailable: the published E3 fields are means, not member-resolved inputs. The "
+        "catalog will not infer agreement from them."
+    ),
     climatology="CFSv2 1991–2020 hindcast climatology",
+    climatology_definition=(
+        "The provider's CFSv2 hindcast reference, recorded from each downloaded product's "
+        "metadata. It is model climate, not an observed weather normal."
+    ),
     available_variables=[
         "2 m temperature anomaly",
         "precipitation-rate anomaly",
@@ -49,7 +65,23 @@ SEAS5_PROFILE = SourceProfile(
     horizon="Six monthly leads in the current CDS postprocessed product",
     ensemble="51 members through month 7; 15 members for quarterly extension",
     aggregation="Monthly member anomalies, then arithmetic ensemble mean",
+    mean_anomaly=(
+        "The arithmetic mean of retained monthly member anomalies supplied by CDS, in the "
+        "provider's model-climate reference frame."
+    ),
+    probability=(
+        "The fraction of members above or below the provider-native model climate. This is "
+        "not a calibrated tercile probability."
+    ),
+    agreement=(
+        "The uncalibrated signed difference between members above and below model climate. "
+        "Positive values favour above-climate members; negative values favour below-climate."
+    ),
     climatology="Lead- and location-matched SEAS5 seasonal model climate",
+    climatology_definition=(
+        "CDS postprocessed anomalies use the matching SEAS5 model/reforecast climate for "
+        "the initialization, lead, calendar month, location, variable, and system."
+    ),
     available_variables=[
         "2 m temperature anomaly",
         "precipitation-rate anomaly",

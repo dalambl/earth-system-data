@@ -41,7 +41,11 @@ class SourceProfile(BaseModel):
     horizon: str = Field(min_length=1)
     ensemble: str = Field(min_length=1)
     aggregation: str = Field(min_length=1)
+    mean_anomaly: str = Field(min_length=1)
+    probability: str = Field(min_length=1)
+    agreement: str = Field(min_length=1)
     climatology: str = Field(min_length=1)
+    climatology_definition: str = Field(min_length=1)
     available_variables: list[str]
     status: str = Field(min_length=1)
     member_treatment: str = Field(min_length=1)

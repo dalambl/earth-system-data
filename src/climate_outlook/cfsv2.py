@@ -9,6 +9,7 @@ import httpx
 import xarray as xr
 
 from climate_outlook.models import ForecastVariable, ForecastView, MapArtifact
+from climate_outlook.provenance import write_run_manifest
 from climate_outlook.render import RenderMetadata, render_anomaly, render_probability
 
 CFSV2_URLS = {
@@ -145,6 +146,14 @@ def _refresh_anomalies(data_dir: Path) -> list[MapArtifact]:
     normalized_path = data_dir / "normalized" / "cfsv2" / f"{run_id}.zarr"
     normalized_path.parent.mkdir(parents=True, exist_ok=True)
     normalized.to_zarr(normalized_path, mode="w")
+    write_run_manifest(
+        run_dir,
+        source_id="cfsv2-e3",
+        run_id=run_id,
+        initialization=initialization,
+        climatology=climatology,
+        request={"urls": {variable.value: url for variable, url in CFSV2_URLS.items()}},
+    )
 
     artifacts: list[MapArtifact] = []
     for variable, values in [
@@ -210,6 +219,17 @@ def _refresh_probability(data_dir: Path) -> list[MapArtifact]:
     normalized_path = data_dir / "normalized" / "cfsv2" / f"{run_id}.zarr"
     normalized_path.parent.mkdir(parents=True, exist_ok=True)
     normalized.to_zarr(normalized_path, mode="w")
+    write_run_manifest(
+        run_dir,
+        source_id="cfsv2-e3",
+        run_id=run_id,
+        initialization=initialization,
+        climatology=climatology,
+        request={
+            "product": "CPC monthly probability",
+            "valid_month": temperature.valid_month.dt.strftime("%Y-%m").item(),
+        },
+    )
 
     artifacts: list[MapArtifact] = []
     for variable, values in [

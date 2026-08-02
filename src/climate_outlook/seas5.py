@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -8,6 +9,7 @@ import pandas as pd
 import xarray as xr
 
 from climate_outlook.models import ForecastVariable, ForecastView, MapArtifact
+from climate_outlook.provenance import write_run_manifest
 from climate_outlook.render import (
     RenderMetadata,
     render_agreement,
@@ -44,27 +46,24 @@ def _issue_month(initialization: str) -> str:
 def _raw_run_dir(data_dir: Path, initialization: datetime) -> Path:
     run_dir = data_dir / "raw" / SOURCE_ID / _run_id(initialization)
     output = run_dir / "anomaly-members.nc"
-    if output.exists():
-        return run_dir
+    request = {
+        "originating_centre": "ecmwf",
+        "system": "51",
+        "variable": [
+            "2m_temperature_anomaly",
+            "total_precipitation_anomalous_rate_of_accumulation",
+        ],
+        "product_type": ["monthly_mean"],
+        "year": [f"{initialization:%Y}"],
+        "month": [f"{initialization:%m}"],
+        "leadtime_month": ["1", "2", "3", "4", "5", "6"],
+        "area": AREA,
+        "data_format": "netcdf",
+    }
     run_dir.mkdir(parents=True, exist_ok=True)
-    cdsapi.Client(progress=False).retrieve(
-        DATASET,
-        {
-            "originating_centre": "ecmwf",
-            "system": "51",
-            "variable": [
-                "2m_temperature_anomaly",
-                "total_precipitation_anomalous_rate_of_accumulation",
-            ],
-            "product_type": ["monthly_mean"],
-            "year": [f"{initialization:%Y}"],
-            "month": [f"{initialization:%m}"],
-            "leadtime_month": ["1", "2", "3", "4", "5", "6"],
-            "area": AREA,
-            "data_format": "netcdf",
-        },
-        output,
-    )
+    (run_dir / "request.json").write_text(json.dumps(request, indent=2) + "\n")
+    if not output.exists():
+        cdsapi.Client(progress=False).retrieve(DATASET, request, output)
     return run_dir
 
 
@@ -192,6 +191,14 @@ def refresh(data_dir: Path) -> list[MapArtifact]:
     normalized_path = data_dir / "normalized" / SOURCE_ID / f"{run_dir.name}.zarr"
     normalized_path.parent.mkdir(parents=True, exist_ok=True)
     normalized.to_zarr(normalized_path, mode="w")
+    write_run_manifest(
+        run_dir,
+        source_id=SOURCE_ID,
+        run_id=run_dir.name,
+        initialization=initialization_text,
+        climatology=CLIMATOLOGY,
+        request=json.loads((run_dir / "request.json").read_text()),
+    )
     return [
         artifact
         for variable, members in variables.items()

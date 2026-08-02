@@ -21,8 +21,11 @@ const sourceCard = (source) => `
       <dt>Cadence / horizon</dt><dd>${escapeHtml(source.cadence)} · ${escapeHtml(source.horizon)}</dd>
       <dt>Ensemble</dt><dd>${escapeHtml(source.ensemble)}</dd>
       <dt>Map construction</dt><dd>${escapeHtml(source.aggregation)}</dd>
-      <dt>Member treatment</dt><dd>${escapeHtml(source.member_treatment)}</dd>
+      <dt>Mean anomaly</dt><dd>${escapeHtml(source.mean_anomaly)}</dd>
+      <dt>Probability</dt><dd>${escapeHtml(source.probability)}</dd>
+      <dt>Member agreement</dt><dd>${escapeHtml(source.agreement)}</dd>
       <dt>Climatology</dt><dd>${escapeHtml(source.climatology)}</dd>
+      <dt>Climatology definition</dt><dd>${escapeHtml(source.climatology_definition)}</dd>
       <dt>Variables</dt><dd>${source.available_variables.length ? source.available_variables.map(escapeHtml).join(", ") : "Recorded from the latest local CDS request."}</dd>
     </dl>
     <p class="links"><a href="${escapeHtml(source.source_url)}">Data source</a> <a href="${escapeHtml(source.documentation_url)}">Documentation</a></p>
