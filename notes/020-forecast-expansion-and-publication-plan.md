@@ -42,8 +42,9 @@ requires source access, historical data, or deployment configuration.
 - [ ] Build verified, weighted anomaly composites from held-out hindcasts.
 - [ ] Add compatible probability and member-agreement composites; do not
   substitute either for the other.
-- [ ] Decide whether compatible source coverage justifies an 850-hPa wind
-  overlay, then implement it only if approved.
+- [x] Implement and verify a SEAS5 10 m member-mean wind overlay; label its
+  level and member treatment separately from the initially considered 850-hPa
+  cross-source layer.
 - [x] Prepare a deployable static site and add a manual Cloudflare Pages
   publication workflow that consumes deployment secrets only at runtime.
 - [ ] Configure the Cloudflare project, protected secrets, preview/production
@@ -129,9 +130,18 @@ Add these in this provisional priority order. This is a product-quality and cove
 
 For each adapter, complete a source-intake record before implementation: access and licence, update cadence, native grid, horizon, variables, member count, hindcast years, calibration status, climatology/tercile construction, data volume, and whether North American coverage is usable. Add it only after its data can support the three map definitions without misleading labels.
 
-## Optional wind overlay
+## Wind overlay
 
-Treat wind as a separately approved enhancement after the source archive and map semantics are reliable. Prototype 850-hPa vector wind, subject to actual availability in every selected source. Average zonal and meridional components across members, then draw a thinned arrow field; an arrow points toward the direction the air is moving. The legend must state level, valid period, member treatment, and that arrows show flow *toward*, not the meteorological direction *from*. Omit the layer for sources or leads without compatible wind data rather than inferring it.
+SEAS5 now renders an optional 10 m member-mean wind overlay alongside its
+anomaly maps. It averages the zonal and meridional anomaly components across
+the retained members and draws a thinned arrow field. An arrow points toward
+the direction the air is moving. The map caption states the 10 m level, valid
+period, member treatment, and direction convention.
+
+An 850-hPa cross-source layer remains a separate research decision. Add it only
+if every participating source provides a compatible level, initialization and
+valid-time treatment, and member coverage. Omit wind for sources or leads that
+cannot meet that contract rather than inferring it.
 
 ## Multi-source maps
 
@@ -194,7 +204,9 @@ The deployment design needs these stages:
 1. **Domain and archive foundation:** configurable 60°N map domain; full selected-run archive with disk estimates, manifests, checksums, fixtures, and no tracked data.
 2. **Interpretation contract:** structured source-profile schema plus on-map labels and Sources prose for all three views and climatologies; test that unavailable products cannot be labelled as probabilities.
 3. **Source expansion:** intake research, adapter, archive, and profile for ECMWF extended range, then GloSea6; add common-hindcast verification before publishing their provisional rank.
-4. **Optional wind decision:** prototype and visually review the 850-hPa layer; proceed only if the intended source set supports a comparable product.
+4. **Wind expansion:** retain the verified SEAS5 10 m overlay; prototype and
+   visually review a separate 850-hPa layer only if the intended source set
+   supports a comparable product.
 5. **Composite research:** compare past forecasts against observations, derive
    transparent source weights from periods held back for evaluation, and publish
    the three experimental composite maps with a receipt of sources, weights,
