@@ -70,6 +70,25 @@ STYLES = {
     ),
 }
 
+PROBABILITY_STYLE = RenderStyle(
+    title="Most likely category probability",
+    unit="%",
+    bounds=[-100, -80, -60, -40, -33.34, 33.34, 40, 60, 80, 100],
+    colors=[
+        "#08306b",
+        "#08519c",
+        "#2171b5",
+        "#6baed6",
+        "#c6dbef",
+        "#f2f2f2",
+        "#fcbba1",
+        "#fb6a4a",
+        "#de2d26",
+        "#a50f15",
+        "#67000d",
+    ],
+)
+
 
 def render_anomaly(
     values: xr.DataArray,
@@ -77,7 +96,19 @@ def render_anomaly(
     output: Path,
     metadata: RenderMetadata,
 ) -> None:
-    style = STYLES[variable]
+    render_map(values, STYLES[variable], output, metadata)
+
+
+def render_probability(values: xr.DataArray, output: Path, metadata: RenderMetadata) -> None:
+    render_map(values, PROBABILITY_STYLE, output, metadata)
+
+
+def render_map(
+    values: xr.DataArray,
+    style: RenderStyle,
+    output: Path,
+    metadata: RenderMetadata,
+) -> None:
     output.parent.mkdir(parents=True, exist_ok=True)
     projection = ccrs.LambertConformal(central_longitude=-96, central_latitude=38)
     figure, raw_axis = plt.subplots(

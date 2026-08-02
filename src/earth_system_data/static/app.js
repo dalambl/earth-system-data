@@ -43,23 +43,37 @@ const renderForecasts = (catalog) => {
   const view = params.get("view") || "anomaly";
   const variableArtifacts = catalog.artifacts.filter((artifact) => artifact.variable === variable);
   const months = [...new Set(variableArtifacts.map((artifact) => artifact.valid_month))].sort();
-  const month = params.get("month") || months[0];
+  const viewMonths = [...new Set(
+    variableArtifacts
+      .filter((artifact) => artifact.view === view)
+      .map((artifact) => artifact.valid_month),
+  )].sort();
+  const month = params.get("month") || viewMonths[0] || months[0];
   const artifacts = variableArtifacts.filter(
     (artifact) => artifact.valid_month === month && artifact.view === view,
   );
-  const sourceById = new Map(catalog.sources.map((source) => [source.id, source]));
-  const views = [...new Set(variableArtifacts.map((artifact) => artifact.view))];
   const title = variable === "temperature" ? "Temperature" : "Precipitation";
   const pageLinks = months.map((item) => `<a class="${item === month ? "selected" : ""}" href="${link({ tab: "forecasts", variable, month: item, view })}">${item}</a>`).join("");
   const viewLinks = ["anomaly", "probability", "agreement"].map((item) => {
-    const enabled = views.includes(item);
     const label = item === "anomaly" ? "Mean anomaly" : item === "probability" ? "Probability" : "Member agreement";
-    return enabled
-      ? `<a class="${item === view ? "selected" : ""}" href="${link({ tab: "forecasts", variable, month, view: item })}">${label}</a>`
-      : `<span class="disabled">${label}</span>`;
+    const targetMonths = variableArtifacts
+      .filter((artifact) => artifact.view === item)
+      .map((artifact) => artifact.valid_month);
+    const targetMonth = targetMonths.includes(month) ? month : targetMonths.sort()[0] || month;
+    return `<a class="${item === view ? "selected" : ""}" href="${link({ tab: "forecasts", variable, month: targetMonth, view: item })}">${label}</a>`;
   }).join("");
-  const cards = artifacts.map((artifact) => {
-    const source = sourceById.get(artifact.source_id);
+  const artifactBySource = new Map(artifacts.map((artifact) => [artifact.source_id, artifact]));
+  const cards = catalog.sources.map((source) => {
+    const artifact = artifactBySource.get(source.id);
+    if (!artifact) {
+      return `<article class="map-card unavailable">
+        <div><p class="eyebrow">${escapeHtml(source.provider)}</p><h2>${escapeHtml(source.name)}</h2></div>
+        <p>No ${escapeHtml(view)} map is installed for ${escapeHtml(month || "this month")}.</p>
+        <p>${escapeHtml(source.status)}</p>
+        <p class="muted">${escapeHtml(source.member_treatment)}</p>
+        <p><a href="${link({ tab: "sources" })}">View source details</a></p>
+      </article>`;
+    }
     return `<article class="map-card">
       <div><p class="eyebrow">${escapeHtml(source.provider)}</p><h2>${escapeHtml(source.name)}</h2></div>
       <img src="${escapeHtml(artifact.path)}" alt="${escapeHtml(title)} forecast map from ${escapeHtml(source.name)} for ${escapeHtml(month)}">
@@ -79,7 +93,7 @@ const renderForecasts = (catalog) => {
     </nav>
     <nav class="subnav months" aria-label="Valid month">${pageLinks || "No locally refreshed maps yet."}</nav>
     <nav class="subnav" aria-label="Forecast view">${viewLinks}</nav>
-    <section class="map-grid">${cards || `<p class="empty">No ${escapeHtml(view)} maps are available for this month yet. See Sources for each product's member-treatment status.</p>`}</section>`;
+    <section class="map-grid">${cards || `<p class="empty">No locally refreshed maps are available yet.</p>`}</section>`;
 };
 
 fetch("catalog.json")

@@ -19,12 +19,16 @@ CFSV2_PROFILE = SourceProfile(
     ensemble="40 members in E3",
     aggregation="CPC-published monthly E3 ensemble mean",
     climatology="CFSv2 1991–2020 hindcast climatology",
-    available_variables=["2 m temperature anomaly", "precipitation-rate anomaly"],
+    available_variables=[
+        "2 m temperature anomaly",
+        "precipitation-rate anomaly",
+        "below/near/above-normal probability for the next calendar month",
+    ],
     status="Ready for local refresh",
     member_treatment=(
-        "The displayed E3 fields are provider-published ensemble means. Native CPC "
-        "probability fields are used only where they are available; agreement maps require "
-        "member-resolved input and are otherwise unavailable."
+        "E3 fields are provider-published ensemble means. CPC also publishes below/near/above "
+        "probability fields for the next calendar month. Agreement maps require member-resolved "
+        "input and are otherwise unavailable."
     ),
 )
 

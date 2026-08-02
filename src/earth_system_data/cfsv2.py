@@ -9,12 +9,14 @@ import httpx
 import xarray as xr
 
 from earth_system_data.models import ForecastVariable, ForecastView, MapArtifact
-from earth_system_data.render import RenderMetadata, render_anomaly
+from earth_system_data.render import RenderMetadata, render_anomaly, render_probability
 
 CFSV2_URLS = {
     ForecastVariable.TEMPERATURE: "https://www.cpc.ncep.noaa.gov/products/CFSv2/dataInd3/glbT2mMon.nc",
     ForecastVariable.PRECIPITATION: "https://www.cpc.ncep.noaa.gov/products/CFSv2/dataInd3/glbPrecMon.nc",
 }
+
+MONTHLY_PAGE_URL = "https://www.cpc.ncep.noaa.gov/products/CFSv2/monthly/"
 
 
 def _run_id(initial_time: str) -> str:
@@ -52,6 +54,35 @@ def _raw_run_dir(data_dir: Path) -> Path:
     return run_dir
 
 
+def _latest_probability_urls() -> tuple[str, str]:
+    page = httpx.get(MONTHLY_PAGE_URL, follow_redirects=True, timeout=60)
+    page.raise_for_status()
+    temperature = re.search(r"data/(CFSv2\.NaT2mProb\.\d{8}\.\d{6}\.nc)", page.text)
+    precipitation = re.search(r"data/(CFSv2\.NaPrecProb\.\d{8}\.\d{6}\.nc)", page.text)
+    assert temperature and precipitation, "Could not find CPC CFSv2 monthly probability files"
+    return (
+        f"{MONTHLY_PAGE_URL}data/{temperature.group(1)}",
+        f"{MONTHLY_PAGE_URL}data/{precipitation.group(1)}",
+    )
+
+
+def _probability_run_dir(data_dir: Path) -> Path:
+    temperature_url, precipitation_url = _latest_probability_urls()
+    staging = data_dir / "raw" / "cfsv2" / ".staging-probability"
+    temperature = staging / "temperature-probability.nc"
+    _download(temperature_url, temperature)
+    with xr.open_dataset(temperature) as dataset:
+        initial_time = dataset.proba.attrs["initial_time"]
+        valid_month = dataset.proba.time.dt.strftime("%Y%m").item()
+    run_dir = data_dir / "raw" / "cfsv2" / f"cfsv2-monthly-{initial_time}-{valid_month}"
+    if not run_dir.exists():
+        run_dir.mkdir(parents=True)
+        shutil.move(temperature, run_dir / temperature.name)
+        _download(precipitation_url, run_dir / "precipitation-probability.nc")
+    shutil.rmtree(staging)
+    return run_dir
+
+
 def _anomaly(path: Path, variable: ForecastVariable) -> tuple[xr.DataArray, str, str]:
     with xr.open_dataset(path) as dataset:
         initial_time = dataset.anom.attrs["initial_time"]
@@ -66,7 +97,28 @@ def _anomaly(path: Path, variable: ForecastVariable) -> tuple[xr.DataArray, str,
     return values, initial_time, climatology
 
 
-def refresh(data_dir: Path) -> list[MapArtifact]:
+def _probability(path: Path, variable: ForecastVariable) -> tuple[xr.DataArray, str, str]:
+    with xr.open_dataset(path) as dataset:
+        above = dataset.proba.isel(ens=0, lev=0, drop=True).load()
+        below = dataset.probb.isel(ens=0, lev=0, drop=True).load()
+        near = dataset.probn.isel(ens=0, lev=0, drop=True).load()
+        initial_time = above.attrs["initial_time"]
+        climatology = above.attrs["climatoloy_period"]
+    dominant = xr.where(
+        (above >= below) & (above >= near),
+        above,
+        xr.where((below >= above) & (below >= near), -below, 0),
+    )
+    dominant = dominant.rename({"time": "valid_month", "lat": "latitude", "lon": "longitude"})
+    dominant = dominant.assign_coords(longitude=((dominant.longitude + 180) % 360) - 180).sortby(
+        "longitude"
+    )
+    dominant.name = f"{variable.value}_probability"
+    dominant.attrs = {"units": "%"}
+    return dominant, initial_time, climatology
+
+
+def _refresh_anomalies(data_dir: Path) -> list[MapArtifact]:
     run_dir = _raw_run_dir(data_dir)
     temperature, initialization, climatology = _anomaly(
         run_dir / "glbT2mMon.nc", ForecastVariable.TEMPERATURE
@@ -118,3 +170,64 @@ def refresh(data_dir: Path) -> list[MapArtifact]:
                 )
             )
     return artifacts
+
+
+def _refresh_probability(data_dir: Path) -> list[MapArtifact]:
+    run_dir = _probability_run_dir(data_dir)
+    temperature, initialization, climatology = _probability(
+        run_dir / "temperature-probability.nc", ForecastVariable.TEMPERATURE
+    )
+    precipitation, _, _ = _probability(
+        run_dir / "precipitation-probability.nc", ForecastVariable.PRECIPITATION
+    )
+    run_id = run_dir.name
+    normalized = xr.Dataset({temperature.name: temperature, precipitation.name: precipitation})
+    normalized.attrs = {
+        "source": "NOAA CFSv2 monthly probability",
+        "run_id": run_id,
+        "initialization": initialization,
+        "climatology": climatology,
+        "retrieved_at": datetime.now(UTC).isoformat(),
+    }
+    normalized_path = data_dir / "normalized" / "cfsv2" / f"{run_id}.zarr"
+    normalized_path.parent.mkdir(parents=True, exist_ok=True)
+    normalized.to_zarr(normalized_path, mode="w")
+
+    artifacts: list[MapArtifact] = []
+    for variable, values in [
+        (ForecastVariable.TEMPERATURE, temperature),
+        (ForecastVariable.PRECIPITATION, precipitation),
+    ]:
+        month_values = values.isel(valid_month=0)
+        valid_month = month_values.valid_month.dt.strftime("%Y-%m").item()
+        relative_path = Path("maps") / variable.value / "probability" / valid_month / "cfsv2-e3.png"
+        render_probability(
+            month_values,
+            data_dir / "rendered" / relative_path,
+            RenderMetadata(
+                source_name="NOAA CFSv2",
+                initialization=initialization,
+                climatology=climatology,
+            ),
+        )
+        artifacts.append(
+            MapArtifact(
+                source_id="cfsv2-e3",
+                variable=variable,
+                view=ForecastView.PROBABILITY,
+                valid_month=valid_month,
+                path=relative_path.as_posix(),
+                run_id=run_id,
+                initialization=initialization,
+                climatology=climatology,
+                member_treatment=(
+                    "CPC-published below/near/above-normal probability; colours show the "
+                    "most likely category"
+                ),
+            )
+        )
+    return artifacts
+
+
+def refresh(data_dir: Path) -> list[MapArtifact]:
+    return [*_refresh_anomalies(data_dir), *_refresh_probability(data_dir)]

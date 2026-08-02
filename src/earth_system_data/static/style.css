@@ -50,6 +50,8 @@ h2 { margin: 0.2rem 0 0.8rem; }
 
 .map-card, .source-card { background: white; border: 1px solid #d5ddda; border-radius: 0.5rem; padding: 1.25rem; }
 
+.map-card.unavailable { background: #f0f2ef; border-style: dashed; }
+
 .map-card img { display: block; height: auto; margin: 1rem 0; width: 100%; }
 
 .map-card p, .source-card p { line-height: 1.5; }
