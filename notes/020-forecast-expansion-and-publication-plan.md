@@ -46,7 +46,8 @@ requires source access, historical data, or deployment configuration.
   level and member treatment separately from the initially considered 850-hPa
   cross-source layer.
 - [x] Prepare a deployable static site and add a manual Cloudflare Pages
-  publication workflow that consumes deployment secrets only at runtime.
+  publication workflow that consumes deployment secrets only at runtime; reject
+  stale or non-catalogued files from the public bundle before deployment.
 - [ ] Configure the Cloudflare project, protected secrets, preview/production
   environments, R2 policy if required by asset volume, domain, and monitoring.
 
@@ -190,8 +191,10 @@ The deployment design needs these stages:
    upload. Never store them in Git, browser-exposed Pages variables, or
    generated metadata.
 4. Make publication atomic: validate catalog schema, map availability,
-   provenance fields, and checksums; upload a versioned run prefix; then update
-   a small current-manifest pointer and trigger Pages.
+   provenance fields, and checksums; the local publication builder already
+   validates that its bundle contains exactly catalogued public files. Upload a
+   versioned run prefix, then update a small current-manifest pointer and
+   trigger Pages.
 5. Configure Pages previews for pull requests and production for `main`; bind a
    custom domain only after cache, rollback, availability, attribution/licensing,
    and monitoring checks pass.

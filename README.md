@@ -100,7 +100,8 @@ uv run prepare-public-site   # copy catalogued public assets into data/public
 
 `.github/workflows/publish-cloudflare-pages.yml` is a manually triggered
 Cloudflare Pages publication workflow. It refreshes forecasts, prepares only
-the catalogued static assets, and deploys them with runtime-only GitHub secrets.
+the catalogued static assets, rejects stale or non-catalogued output before
+deployment, and deploys with runtime-only GitHub secrets.
 Before enabling it, configure `CDSAPI_URL`, `CDSAPI_KEY`,
 `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, and the `CF_PAGES_PROJECT`
 repository variable. Raw downloads, normalized Zarr stores, manifests, and

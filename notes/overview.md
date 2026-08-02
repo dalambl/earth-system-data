@@ -9,10 +9,10 @@ target regions, and producing signals for hydrology and energy-demand work.
 **2026-08-02** — The forecast-expansion plan is now a living checklist. The
 60°N/issue-aware local catalog, run manifests, source explanations, source
 profiles, an experimental mean-anomaly composite, SEAS5 10 m member-mean wind
-overlay, and Cloudflare Pages publication foundation are complete. Historical
-backfills, new-source adapters, verified composite weights, compatible
-probability/agreement composites, optional cross-source 850-hPa wind, and
-deployment configuration remain open.
+overlay, and a catalog-validated Cloudflare Pages publication foundation are
+complete. Historical backfills, new-source adapters, verified composite
+weights, compatible probability/agreement composites, optional cross-source
+850-hPa wind, and deployment configuration remain open.
 
 **2026-08-02** — Technical reconnaissance of the related
 [dynamical.org](https://dynamical.org) platform has been recorded in

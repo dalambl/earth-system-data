@@ -2,6 +2,7 @@ import json
 from datetime import UTC, datetime
 
 import numpy as np
+import pytest
 import xarray as xr
 
 from climate_outlook.catalog import load_catalog, write_catalog
@@ -9,7 +10,7 @@ from climate_outlook.cfsv2 import _probability, _run_id
 from climate_outlook.composite import combine_mean_anomalies
 from climate_outlook.models import ForecastVariable, ForecastView, MapArtifact
 from climate_outlook.provenance import write_run_manifest
-from climate_outlook.publish import prepare_public_site
+from climate_outlook.publish import prepare_public_site, validate_public_site
 from climate_outlook.seas5 import (
     _dominant_member_probability,
     _latest_initialization,
@@ -214,3 +215,34 @@ def test_public_site_contains_only_catalogued_artifacts(tmp_path) -> None:
 
     assert (output / artifact.path).read_bytes() == b"map"
     assert (output / "_headers").exists()
+
+
+def test_public_site_discards_stale_files_and_rejects_unexpected_files(tmp_path) -> None:
+    artifact = MapArtifact(
+        source_id="cfsv2-e3",
+        variable=ForecastVariable.TEMPERATURE,
+        view=ForecastView.ANOMALY,
+        issue_month="2026-07",
+        valid_month="2026-08",
+        path="maps/temperature/anomaly/2026-07/2026-08/cfsv2-e3.png",
+        run_id="cfsv2-e3-20260721-20260730",
+        initialization="Jul. 21-30 2026",
+        climatology="1991-2020",
+        member_treatment="CPC-published 40-member E3 ensemble mean",
+    )
+    write_catalog(tmp_path, [artifact])
+    rendered = build_site(tmp_path)
+    map_path = rendered / artifact.path
+    map_path.parent.mkdir(parents=True, exist_ok=True)
+    map_path.write_bytes(b"map")
+    stale = tmp_path / "public" / "raw" / "provider-download.nc"
+    stale.parent.mkdir(parents=True)
+    stale.write_bytes(b"private")
+
+    output = prepare_public_site(tmp_path, tmp_path / "public")
+
+    assert not stale.exists()
+    unexpected = output / "unexpected.txt"
+    unexpected.write_text("not catalogued")
+    with pytest.raises(ValueError, match="does not exactly match"):
+        validate_public_site(output)
