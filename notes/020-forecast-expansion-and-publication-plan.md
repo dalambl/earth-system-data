@@ -224,41 +224,43 @@ private, and each public artifact is reproducible from retained provenance.
 
 ## Todo
 
-Tick each item as the work lands, and link the notes file that records it.
+Tick each item as the work lands. Completed evidence is recorded in this
+[implementation checklist](#implementation-checklist) and the corresponding
+sections of this note.
 
 ### 1. Domain and archive foundation
 
 - [ ] Configurable rendering extent, defaulting to 15–60°N / 150–45°W
-- [ ] State, province, coastline, and explicit lat/lon extent on every map
-- [ ] Issue month/year selector, defaulting to the newest local issue
-- [ ] Valid-period selector limited to periods present for the source/variable
-- [ ] Issue and valid period carried in page title, map card, URL, and catalogue
+- [x] State, province, coastline, and explicit lat/lon extent on every map
+- [x] Issue month/year selector, defaulting to the newest local issue
+- [x] Valid-period selector limited to periods present for the source/variable
+- [x] Issue and valid period carried in page title, map card, URL, and catalogue
 - [ ] Full selected-run archive: all variables, leads, members, and climatology inputs
-- [ ] Retained provider response, request/URL, checksums, and provider metadata per run
+- [x] Retained provider response, request/URL, checksums, and provider metadata per run
 - [ ] Refresh command reports selected scope and disk use before large downloads
 - [ ] Test fixtures for the archive layout, with no forecast data tracked in Git
 
 ### 2. Interpretation contract
 
-- [ ] Structured source-profile schema covering climatology provenance
-- [ ] Mean anomaly labels state provider-published vs member-derived, units, reference
-- [ ] Probability labels state categories, thresholds, and calibration status
-- [ ] Member agreement labelled descriptively, with member count and threshold
+- [x] Structured source-profile schema covering climatology provenance
+- [x] Mean anomaly labels state provider-published vs member-derived, units, reference
+- [x] Probability labels state categories, thresholds, and calibration status
+- [x] Member agreement labelled descriptively, with member count and threshold
 - [ ] Test that a source without calibrated probabilities cannot be labelled as one
 
 ### 3. Source expansion
 
-- [ ] ECMWF ENS extended range: source-intake record
+- [x] ECMWF ENS extended range: source-intake record
 - [ ] ECMWF ENS extended range: adapter, archive, and profile
-- [ ] Met Office GloSea6: source-intake record
+- [x] Met Office GloSea6: source-intake record
 - [ ] Met Office GloSea6: adapter, archive, and profile
 - [ ] Common-hindcast verification over the domain before showing any source ranking
 
 ### 4. Optional wind overlay
 
 - [ ] Confirm 850-hPa vector wind availability across the intended source set
-- [ ] Prototype thinned member-mean arrow field with flow-toward legend
-- [ ] Decide to ship or drop the layer after visual review
+- [x] Prototype a thinned SEAS5 10 m member-mean arrow field with a flow-toward legend
+- [x] Ship the SEAS5 10 m layer after visual review; retain the 850-hPa decision separately
 
 ### 5. Composite research
 
@@ -267,7 +269,7 @@ Tick each item as the work lands, and link the notes file that records it.
 - [ ] Held-out hindcast verification table of past forecasts vs observations
 - [ ] Region/variable/month/lead-dependent source weights
 - [ ] Three composite products published with sources, weights, and exclusions
-- [ ] Equal-weight composite shown only as an explicitly experimental view
+- [x] Equal-weight composite shown only as an explicitly experimental view
 
 ### 6. Cloudflare release
 
