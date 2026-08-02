@@ -46,7 +46,11 @@ h2 { margin: 0.2rem 0 0.8rem; }
 
 .months { margin-top: 0.75rem; }
 
-.map-grid, .source-grid { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); margin-top: 1.5rem; }
+.map-grid, .source-grid { display: grid; gap: 1.5rem; margin-top: 1.5rem; }
+
+.map-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+.source-grid { grid-template-columns: minmax(0, 1fr); }
 
 .map-card, .source-card { background: white; border: 1px solid #d5ddda; border-radius: 0.5rem; padding: 1.25rem; }
 
@@ -56,7 +60,7 @@ h2 { margin: 0.2rem 0 0.8rem; }
 
 .map-card p, .source-card p { line-height: 1.5; }
 
-.source-card { max-width: 48rem; }
+.source-card { max-width: none; }
 
 dl { display: grid; grid-template-columns: minmax(8rem, 11rem) 1fr; gap: 0.5rem 1rem; line-height: 1.4; }
 
@@ -67,6 +71,10 @@ dd { margin: 0; }
 .links { display: flex; gap: 1rem; }
 
 .muted, .empty { color: #58706e; font-size: 0.9rem; }
+
+@media (max-width: 1100px) {
+  .map-grid { grid-template-columns: minmax(0, 1fr); }
+}
 
 @media (max-width: 600px) {
   header { align-items: flex-start; flex-direction: column; gap: 1rem; }

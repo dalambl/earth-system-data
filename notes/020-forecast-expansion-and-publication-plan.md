@@ -20,6 +20,12 @@ requires source access, historical data, or deployment configuration.
 - [x] Explain mean anomaly, probability, member agreement, and climatology
   separately in the Sources tab.
 
+### Viewer usability
+
+- [x] Display one full-width source profile per row and use two large forecast
+  map columns on wide screens, falling back to one column before the maps
+  become hard to read.
+
 ### Source expansion and historical archive
 
 - [x] Add transparent source profiles for ECMWF ENS extended range and Met
