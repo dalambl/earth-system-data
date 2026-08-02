@@ -95,6 +95,97 @@ SEAS5_PROFILE = SourceProfile(
     ),
 )
 
+EXTENDED_RANGE_PROFILE = SourceProfile(
+    id="ecmwf-extended-range",
+    name="ECMWF ENS extended range",
+    provider="ECMWF",
+    description=(
+        "ECMWF's global extended-range ensemble bridges daily weather guidance and seasonal "
+        "outlooks with weekly products through day 46."
+    ),
+    source_url="https://www.ecmwf.int/en/forecasts/datasets/extended-range-ensemble-reforecasts-1-jan-starts-1981-2016",
+    documentation_url="https://confluence.ecmwf.int/pages/viewpage.action?pageId=435814838",
+    native_resolution="O320 octahedral grid (extended range)",
+    delivery_resolution="0.4° regular grid or provider-native grid, after access is configured",
+    cadence="Daily forecasts; Monday/Thursday reforecasts",
+    horizon="Six weekly products through day 46",
+    ensemble="100 perturbed members plus control; reforecast membership differs by product",
+    aggregation="Not installed; retain member-resolved weekly means before deriving any view",
+    mean_anomaly=(
+        "Will use provider weekly mean anomalies relative to the matching extended-range "
+        "model climate, with the provider processing recorded per run."
+    ),
+    probability=(
+        "Unavailable until real-time members and the matching reforecast thresholds are "
+        "retrieved; it will not be inferred from a mean map."
+    ),
+    agreement=(
+        "Unavailable until member-resolved weekly values are locally retained. If added, it "
+        "will be labelled as uncalibrated member agreement rather than probability."
+    ),
+    climatology="ECMWF extended-range model climate derived from reforecasts",
+    climatology_definition=(
+        "The matching weekly, lead-dependent extended-range reforecast climate used by ECMWF "
+        "for calibration. Its cycle, reference dates, and member count must be retained per run."
+    ),
+    available_variables=[
+        "Planned: 2 m temperature anomaly",
+        "Planned: total precipitation anomaly",
+        "Planned: 850 hPa zonal and meridional wind",
+    ],
+    status="Not enabled: real-time and hindcast retrieval require an ECMWF service agreement",
+    member_treatment=(
+        "No maps are installed. The adapter will archive weekly members and matched "
+        "reforecasts before computing anomalies, probabilities, or agreement."
+    ),
+)
+
+GLOSEA6_PROFILE = SourceProfile(
+    id="met-office-glosea6",
+    name="Met Office GloSea6",
+    provider="UK Met Office",
+    description=(
+        "GloSea6 is the Met Office's coupled global seasonal ensemble system, providing "
+        "an independent six-month seasonal signal alongside CFSv2 and SEAS5."
+    ),
+    source_url="https://www.metoffice.gov.uk/research/climate/seasonal-to-decadal/gpc-outlooks/user-guide/global-seasonal-forecasting-system-glosea6",
+    documentation_url="https://www.metoffice.gov.uk/research/climate/seasonal-to-decadal/operational-systems",
+    native_resolution="0.8° latitude × 0.5° longitude atmosphere; 0.25° ocean",
+    delivery_resolution="To be recorded from the enabled C3S or Met Office delivery",
+    cadence="Weekly seasonal product from a three-week lagged-member window",
+    horizon="Six months",
+    ensemble="42-member weekly seasonal forecast; hindcast membership is source-specific",
+    aggregation="Not installed; preserve provider-delivered member and calibration metadata",
+    mean_anomaly=(
+        "Will be a member mean relative to the matched GloSea6 hindcast/model climate, unless "
+        "the provider supplies an explicitly processed anomaly product."
+    ),
+    probability=(
+        "Unavailable until the selected delivery path provides real-time members and matched "
+        "hindcast thresholds."
+    ),
+    agreement=(
+        "Unavailable until member-resolved values are retained. Any future agreement product "
+        "will remain distinct from calibrated/provider probability."
+    ),
+    climatology="Matching GloSea6 hindcast/model climate",
+    climatology_definition=(
+        "GloSea6 uses a forecast and hindcast ensemble for calibration and skill assessment. "
+        "Record its model configuration, reference years, issue date, lead, and calendar month "
+        "from the enabled delivery metadata."
+    ),
+    available_variables=[
+        "Planned: 2 m temperature anomaly",
+        "Planned: precipitation anomaly",
+        "Planned: 850 hPa zonal and meridional wind",
+    ],
+    status="Not enabled: confirm C3S or Met Office real-time and hindcast access before retrieval",
+    member_treatment=(
+        "No maps are installed. The adapter will retain the provider's lagged ensemble and "
+        "matched hindcast context before producing a derived map."
+    ),
+)
+
 
 def source_profiles() -> list[SourceProfile]:
-    return [CFSV2_PROFILE, SEAS5_PROFILE]
+    return [CFSV2_PROFILE, SEAS5_PROFILE, EXTENDED_RANGE_PROFILE, GLOSEA6_PROFILE]
