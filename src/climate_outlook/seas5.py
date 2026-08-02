@@ -30,7 +30,7 @@ WIND_VARIABLES = {
     "u": "10m_u_component_of_wind_anomaly",
     "v": "10m_v_component_of_wind_anomaly",
 }
-WIND_DATA_VARIABLES = {"u": ["u10a", "10u"], "v": ["v10a", "10v"]}
+WIND_DATA_VARIABLES = {"u": ["ua10", "u10a", "10u"], "v": ["va10", "v10a", "10v"]}
 CLIMATOLOGY = "ECMWF SEAS5 model climate (CDS postprocessed anomaly)"
 
 
