@@ -9,6 +9,7 @@ from climate_outlook.models import ForecastVariable, ForecastView, MapArtifact
 from climate_outlook.render import RenderMetadata, render_anomaly
 
 SOURCE_ID = "multi-source-experimental"
+NORMALIZED_DIRECTORIES = {"cfsv2-e3": "cfsv2", "ecmwf-seas5": "ecmwf-seas5"}
 
 
 def combine_mean_anomalies(values: dict[str, xr.DataArray]) -> xr.DataArray:
@@ -32,7 +33,12 @@ def combine_mean_anomalies(values: dict[str, xr.DataArray]) -> xr.DataArray:
 
 
 def _anomaly_values(data_dir: Path, artifact: MapArtifact) -> xr.DataArray:
-    normalized = data_dir / "normalized" / artifact.source_id / f"{artifact.run_id}.zarr"
+    normalized = (
+        data_dir
+        / "normalized"
+        / NORMALIZED_DIRECTORIES[artifact.source_id]
+        / f"{artifact.run_id}.zarr"
+    )
     with xr.open_zarr(normalized) as dataset:
         name = f"{artifact.variable.value}_anomaly"
         if name not in dataset:
