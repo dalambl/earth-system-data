@@ -1,0 +1,62 @@
+# Project overview
+
+Climate Outlook is an experimental application for ingesting NOAA, ECMWF,
+and other numerical weather prediction products, aggregating forecasts to
+target regions, and producing signals for hydrology and energy-demand work.
+
+## Current status
+
+**2026-08-02** — Technical reconnaissance of the related
+[dynamical.org](https://dynamical.org) platform has been recorded in
+`016-dynamical-org-technical-report.md`. Its public site is a Cloudflare Pages
+static build, backed by Cloudflare R2 metadata/assets and public AWS S3
+Icechunk/Zarr weather stores.
+
+**2026-08-02** — The local site now also refreshes ECMWF SEAS5's latest CDS
+postprocessed 51-member anomaly product, rendering CONUS mean anomalies,
+member probabilities, and member-agreement maps through six monthly leads.
+
+**2026-08-02** — The repository, package, and local application are named
+Climate Outlook (`climate-outlook` / `climate_outlook`).
+
+**2026-08-02** — The public README now explains the local CFSv2/SEAS5 forecast
+viewer, its data flow and forecast terminology, local setup, and current
+research scope.
+
+**2026-07-31** — The repository is a uv-managed Python 3.13 project with a
+geospatial and numerical-weather stack installed. GitHub Actions now runs
+locked dependency, formatting, lint, type, test, and import smoke checks on
+pull requests and pushes to `main`. A first long-range source survey
+identifies C3S seasonal forecasts as the common raw-data route, with NOAA
+CFSv2 and ECMWF extended-range as priority complementary feeds. The latest
+CFSv2 E3 ensemble has been rendered as monthly temperature and precipitation
+anomaly maps for CONUS and Canada. The agreed first product is a localhost-only
+two-tab CONUS CFSv2/SEAS5 forecast site, with one all-source map grid per
+variable/month, provider-native anomalies, and explicit probability or
+member-agreement treatment. The local implementation refreshes live CFSv2 E3
+anomalies plus CPC native next-month probabilities, and ECMWF SEAS5's latest
+postprocessed 51-member anomaly product. It writes per-run Zarr stores, renders
+CONUS monthly maps, and serves the two-tab site.
+
+## Plan
+
+- Add region definitions and deterministic spatial aggregation after the
+  first CONUS product is reproducible.
+- Add model evaluation and publication workflows after local inspection is
+  established.
+
+## Notes index
+
+| # | Topic | Summary |
+|---|-------|---------|
+| [009](009-weather-project-bootstrap.md) | Weather project bootstrap | Replaced the old investment-project metadata with a uv-managed weather-model package, baseline checks, and a small forecast-run contract. |
+| [010](010-geospatial-stack.md) | Geospatial stack | Added vector, raster, NetCDF/GRIB, chunked-array, meteorological, regional-mask, and map-plotting dependencies, including the native ecCodes runtime for cfgrib. |
+| [011](011-long-range-forecast-sources.md) | Long-range forecast sources | Compared NOAA, ECMWF, C3S, Met Office, DWD, JMA, and BoM products at one-month-plus horizons; identified data access, history, formats, variables, and initial adapter priorities. |
+| [012](012-ci.md) | Continuous integration | Added a locked uv/GitHub Actions workflow for formatting, linting, type checking, tests, and geospatial/NWP import smoke tests. |
+| [013](013-cfsv2-monthly-conus-canada-heatmaps.md) | CFSv2 monthly anomaly maps | Downloaded the latest CFSv2 E3 ensemble-mean fields and rendered separate monthly CONUS/Canada 2 m temperature and precipitation anomaly heatmaps. |
+| [014](014-local-conus-forecast-website-plan.md) | Local CONUS forecast website plan | Defines extensible source adapters, all-source variable/month forecast pages, source profiles with member-treatment detail, and raw-plus-Zarr storage for all available source variables. |
+| [015](015-local-cfsv2-site.md) | Local CFSv2 site | Added live CFSv2 E3 anomaly and CPC native probability refreshes, Zarr normalization, static CONUS map rendering, source-aware unavailable states, and a localhost Forecasts/Sources site. |
+| [016](016-dynamical-org-technical-report.md) | dynamical.org technical report | Documents the public site's static Eleventy/Cloudflare architecture, its STAC/R2 metadata layer, AWS Icechunk/Zarr weather-data storage, and the separate Kubernetes reformatting pipeline. |
+| [017](017-seas5-local-site.md) | Local ECMWF SEAS5 maps | Added a CDS-backed CONUS SEAS5 adapter using postprocessed 51-member anomalies, with mean-anomaly, member-probability, and agreement maps. |
+| [018](018-climate-outlook-rename.md) | Climate Outlook rename | Renamed the repository, Python package, local application, and GitHub remote from Earth System Data to Climate Outlook. |
+| [019](019-public-readme.md) | Public README | Reframed the README around the local forecast viewer, supported products, map interpretation, setup, and current scope. |

@@ -1,0 +1,190 @@
+from __future__ import annotations
+
+from datetime import UTC, datetime
+from pathlib import Path
+
+import cdsapi
+import pandas as pd
+import xarray as xr
+
+from climate_outlook.models import ForecastVariable, ForecastView, MapArtifact
+from climate_outlook.render import (
+    RenderMetadata,
+    render_agreement,
+    render_anomaly,
+    render_member_probability,
+)
+
+DATASET = "seasonal-postprocessed-single-levels"
+SOURCE_ID = "ecmwf-seas5"
+AREA = [51, -126, 23, -65]
+VARIABLES = {
+    ForecastVariable.TEMPERATURE: "t2a",
+    ForecastVariable.PRECIPITATION: "tpara",
+}
+CLIMATOLOGY = "ECMWF SEAS5 model climate (CDS postprocessed anomaly)"
+
+
+def _latest_initialization(now: datetime | None = None) -> datetime:
+    current = (now or datetime.now(UTC)).astimezone(UTC)
+    if current.day >= 6:
+        return current.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+    previous = current.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+    return previous - pd.DateOffset(months=1)
+
+
+def _run_id(initialization: datetime) -> str:
+    return f"{SOURCE_ID}-{initialization:%Y%m}"
+
+
+def _raw_run_dir(data_dir: Path, initialization: datetime) -> Path:
+    run_dir = data_dir / "raw" / SOURCE_ID / _run_id(initialization)
+    output = run_dir / "anomaly-members.nc"
+    if output.exists():
+        return run_dir
+    run_dir.mkdir(parents=True, exist_ok=True)
+    cdsapi.Client(progress=False).retrieve(
+        DATASET,
+        {
+            "originating_centre": "ecmwf",
+            "system": "51",
+            "variable": [
+                "2m_temperature_anomaly",
+                "total_precipitation_anomalous_rate_of_accumulation",
+            ],
+            "product_type": ["monthly_mean"],
+            "year": [f"{initialization:%Y}"],
+            "month": [f"{initialization:%m}"],
+            "leadtime_month": ["1", "2", "3", "4", "5", "6"],
+            "area": AREA,
+            "data_format": "netcdf",
+        },
+        output,
+    )
+    return run_dir
+
+
+def _member_anomalies(path: Path) -> tuple[dict[ForecastVariable, xr.DataArray], str]:
+    with xr.open_dataset(path) as dataset:
+        initialization = pd.Timestamp(str(dataset.forecast_reference_time.values[0]))
+        valid_months = [
+            initialization + pd.DateOffset(months=int(lead))
+            for lead in dataset.forecastMonth.values
+        ]
+        variables: dict[ForecastVariable, xr.DataArray] = {}
+        for variable, source_name in VARIABLES.items():
+            values = dataset[source_name].isel(forecast_reference_time=0, drop=True).load()
+            values = values.assign_coords(forecastMonth=valid_months).rename(
+                {"forecastMonth": "valid_month"}
+            )
+            values = values.sortby("latitude").sortby("longitude")
+            if variable is ForecastVariable.PRECIPITATION:
+                values = values * 86_400_000
+                units = "mm/day"
+            else:
+                units = "degC"
+            values.name = f"{variable.value}_anomaly_members"
+            values.attrs = {"units": units}
+            variables[variable] = values
+    return variables, f"{initialization:%Y-%m-%d}"
+
+
+def _dominant_member_probability(values: xr.DataArray) -> xr.DataArray:
+    above = (values > 0).mean("number") * 100
+    below = (values < 0).mean("number") * 100
+    result = xr.where(above >= below, above, -below)
+    result.name = f"{values.name}_probability"
+    result.attrs = {"units": "%"}
+    return result
+
+
+def _member_agreement(values: xr.DataArray) -> xr.DataArray:
+    result = ((values > 0).mean("number") - (values < 0).mean("number")) * 100
+    result.name = f"{values.name}_agreement"
+    result.attrs = {"units": "percentage points"}
+    return result
+
+
+def _artifacts_for_variable(
+    data_dir: Path,
+    run_id: str,
+    initialization: str,
+    variable: ForecastVariable,
+    members: xr.DataArray,
+) -> list[MapArtifact]:
+    metadata = RenderMetadata(
+        source_name="ECMWF SEAS5",
+        initialization=initialization,
+        climatology=CLIMATOLOGY,
+    )
+    mean = members.mean("number")
+    probability = _dominant_member_probability(members)
+    agreement = _member_agreement(members)
+    treatments = {
+        ForecastView.ANOMALY: "Arithmetic mean of 51 member anomalies",
+        ForecastView.PROBABILITY: (
+            "51-member probability above versus below the provider-native model climate; "
+            "not a tercile forecast"
+        ),
+        ForecastView.AGREEMENT: (
+            "Signed 51-member agreement above versus below the provider-native model climate"
+        ),
+    }
+    renderers = {
+        ForecastView.ANOMALY: lambda values, path: render_anomaly(values, variable, path, metadata),
+        ForecastView.PROBABILITY: lambda values, path: render_member_probability(
+            values, path, metadata
+        ),
+        ForecastView.AGREEMENT: lambda values, path: render_agreement(values, path, metadata),
+    }
+    artifacts: list[MapArtifact] = []
+    for view, values in [
+        (ForecastView.ANOMALY, mean),
+        (ForecastView.PROBABILITY, probability),
+        (ForecastView.AGREEMENT, agreement),
+    ]:
+        for month in values.valid_month:
+            month_values = values.sel(valid_month=month)
+            valid_month = pd.Timestamp(month_values.valid_month.item()).strftime("%Y-%m")
+            relative_path = (
+                Path("maps") / variable.value / view.value / valid_month / f"{SOURCE_ID}.png"
+            )
+            renderers[view](month_values, data_dir / "rendered" / relative_path)
+            artifacts.append(
+                MapArtifact(
+                    source_id=SOURCE_ID,
+                    variable=variable,
+                    view=view,
+                    valid_month=valid_month,
+                    path=relative_path.as_posix(),
+                    run_id=run_id,
+                    initialization=initialization,
+                    climatology=CLIMATOLOGY,
+                    member_treatment=treatments[view],
+                )
+            )
+    return artifacts
+
+
+def refresh(data_dir: Path) -> list[MapArtifact]:
+    initialization = _latest_initialization()
+    run_dir = _raw_run_dir(data_dir, initialization)
+    variables, initialization_text = _member_anomalies(run_dir / "anomaly-members.nc")
+    normalized = xr.Dataset(variables)
+    normalized.attrs = {
+        "source": "ECMWF SEAS5",
+        "run_id": run_dir.name,
+        "initialization": initialization_text,
+        "climatology": CLIMATOLOGY,
+        "retrieved_at": datetime.now(UTC).isoformat(),
+    }
+    normalized_path = data_dir / "normalized" / SOURCE_ID / f"{run_dir.name}.zarr"
+    normalized_path.parent.mkdir(parents=True, exist_ok=True)
+    normalized.to_zarr(normalized_path, mode="w")
+    return [
+        artifact
+        for variable, members in variables.items()
+        for artifact in _artifacts_for_variable(
+            data_dir, run_dir.name, initialization_text, variable, members
+        )
+    ]

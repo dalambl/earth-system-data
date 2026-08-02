@@ -1,0 +1,116 @@
+from datetime import UTC, datetime
+
+import numpy as np
+import xarray as xr
+
+from climate_outlook.catalog import load_catalog, write_catalog
+from climate_outlook.cfsv2 import _probability, _run_id
+from climate_outlook.models import ForecastVariable, ForecastView, MapArtifact
+from climate_outlook.seas5 import (
+    _dominant_member_probability,
+    _latest_initialization,
+    _member_agreement,
+    _member_anomalies,
+)
+from climate_outlook.site import build_site
+
+
+def test_cfsv2_run_id_uses_latest_ensemble_window() -> None:
+    assert _run_id("Jul. 21-30 2026") == "cfsv2-e3-20260721-20260730"
+    assert _run_id("20260721 - 20260730") == "cfsv2-e3-20260721-20260730"
+
+
+def test_probability_uses_the_most_likely_cpc_category(tmp_path) -> None:
+    values = np.array([[[[[70.0, 20.0, 10.0]]]]])
+    dataset = xr.Dataset(
+        {
+            "proba": (("ens", "time", "lev", "lat", "lon"), values),
+            "probb": (("ens", "time", "lev", "lat", "lon"), np.array([[[[[20.0, 80.0, 10.0]]]]])),
+            "probn": (("ens", "time", "lev", "lat", "lon"), np.array([[[[[10.0, 0.0, 90.0]]]]])),
+        },
+        coords={
+            "ens": [1],
+            "time": ["2026-08-01"],
+            "lev": [1],
+            "lat": [40],
+            "lon": [250, 251, 252],
+        },
+    )
+    dataset.proba.attrs = {"initial_time": "20260731", "climatoloy_period": "19912020"}
+    path = tmp_path / "probability.nc"
+    dataset.to_netcdf(path)
+
+    probability, initialization, climatology = _probability(path, ForecastVariable.TEMPERATURE)
+
+    assert probability.values.tolist() == [[[70.0, -80.0, 0.0]]]
+    assert initialization == "20260731"
+    assert climatology == "19912020"
+
+
+def test_seas5_member_anomalies_use_cds_model_climate_and_units(tmp_path) -> None:
+    dataset = xr.Dataset(
+        {
+            "t2a": (
+                ("number", "forecast_reference_time", "forecastMonth", "latitude", "longitude"),
+                np.array([[[[[1.0]]]], [[[[3.0]]]]]),
+            ),
+            "tpara": (
+                ("number", "forecast_reference_time", "forecastMonth", "latitude", "longitude"),
+                np.array([[[[[1e-6]]]], [[[[2e-6]]]]]),
+            ),
+        },
+        coords={
+            "number": [0, 1],
+            "forecast_reference_time": ["2026-07-01"],
+            "forecastMonth": [1],
+            "latitude": [40],
+            "longitude": [-100],
+        },
+    )
+    path = tmp_path / "members.nc"
+    dataset.to_netcdf(path)
+
+    members, initialization = _member_anomalies(path)
+
+    temperature = members[ForecastVariable.TEMPERATURE]
+    precipitation = members[ForecastVariable.PRECIPITATION]
+    assert initialization == "2026-07-01"
+    assert temperature.valid_month.dt.strftime("%Y-%m").item() == "2026-08"
+    assert temperature.values.tolist() == [[[[1.0]]], [[[3.0]]]]
+    np.testing.assert_allclose(precipitation.values, [[[[86.4]]], [[[172.8]]]])
+    assert _dominant_member_probability(temperature).values.item() == 100
+    assert _member_agreement(temperature).values.item() == 100
+
+
+def test_seas5_uses_previous_month_before_the_sixth_release_day() -> None:
+    assert _latest_initialization(datetime(2026, 8, 2, tzinfo=UTC)).strftime("%Y-%m") == "2026-07"
+    assert _latest_initialization(datetime(2026, 8, 6, tzinfo=UTC)).strftime("%Y-%m") == "2026-08"
+
+
+def test_catalog_persists_map_artifacts_and_source_profiles(tmp_path) -> None:
+    artifact = MapArtifact(
+        source_id="cfsv2-e3",
+        variable=ForecastVariable.TEMPERATURE,
+        view=ForecastView.ANOMALY,
+        valid_month="2026-08",
+        path="maps/temperature/anomaly/2026-08/cfsv2-e3.png",
+        run_id="cfsv2-e3-20260721-20260730",
+        initialization="Jul. 21-30 2026",
+        climatology="1991-2020",
+        member_treatment="CPC-published 40-member E3 ensemble mean",
+    )
+
+    catalog = write_catalog(tmp_path, [artifact])
+
+    assert catalog.generated_at.tzinfo is UTC
+    assert [source.id for source in catalog.sources] == ["cfsv2-e3", "ecmwf-seas5"]
+    assert load_catalog(tmp_path).artifacts == [artifact]
+
+
+def test_site_builds_without_a_refresh(tmp_path) -> None:
+    output = build_site(tmp_path)
+
+    assert (output / "catalog.json").exists()
+    assert (output / "index.html").exists()
+    assert (output / "app.js").exists()
+    assert (output / "style.css").exists()

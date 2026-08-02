@@ -1,0 +1,108 @@
+const app = document.querySelector("#app");
+const params = new URLSearchParams(location.search);
+const tab = params.get("tab") || "forecasts";
+
+const escapeHtml = (value) => String(value)
+  .replaceAll("&", "&amp;")
+  .replaceAll("<", "&lt;")
+  .replaceAll(">", "&gt;")
+  .replaceAll('"', "&quot;");
+
+const link = (values) => `?${new URLSearchParams(values)}`;
+
+const sourceCard = (source) => `
+  <article class="source-card">
+    <p class="eyebrow">${escapeHtml(source.provider)}</p>
+    <h2>${escapeHtml(source.name)}</h2>
+    <p>${escapeHtml(source.description)}</p>
+    <dl>
+      <dt>Status</dt><dd>${escapeHtml(source.status)}</dd>
+      <dt>Resolution</dt><dd>${escapeHtml(source.native_resolution)}; delivered at ${escapeHtml(source.delivery_resolution)}</dd>
+      <dt>Cadence / horizon</dt><dd>${escapeHtml(source.cadence)} · ${escapeHtml(source.horizon)}</dd>
+      <dt>Ensemble</dt><dd>${escapeHtml(source.ensemble)}</dd>
+      <dt>Map construction</dt><dd>${escapeHtml(source.aggregation)}</dd>
+      <dt>Member treatment</dt><dd>${escapeHtml(source.member_treatment)}</dd>
+      <dt>Climatology</dt><dd>${escapeHtml(source.climatology)}</dd>
+      <dt>Variables</dt><dd>${source.available_variables.length ? source.available_variables.map(escapeHtml).join(", ") : "Recorded from the latest local CDS request."}</dd>
+    </dl>
+    <p class="links"><a href="${escapeHtml(source.source_url)}">Data source</a> <a href="${escapeHtml(source.documentation_url)}">Documentation</a></p>
+  </article>`;
+
+const renderSources = (catalog) => {
+  app.innerHTML = `
+    <section class="intro">
+      <p class="eyebrow">Catalog</p>
+      <h1>Forecast sources</h1>
+      <p>Source metadata and the exact method used to turn ensemble information into local maps.</p>
+    </section>
+    <section class="source-grid">${catalog.sources.map(sourceCard).join("")}</section>`;
+};
+
+const renderForecasts = (catalog) => {
+  const variable = params.get("variable") || "temperature";
+  const view = params.get("view") || "anomaly";
+  const variableArtifacts = catalog.artifacts.filter((artifact) => artifact.variable === variable);
+  const months = [...new Set(variableArtifacts.map((artifact) => artifact.valid_month))].sort();
+  const viewMonths = [...new Set(
+    variableArtifacts
+      .filter((artifact) => artifact.view === view)
+      .map((artifact) => artifact.valid_month),
+  )].sort();
+  const month = params.get("month") || viewMonths[0] || months[0];
+  const artifacts = variableArtifacts.filter(
+    (artifact) => artifact.valid_month === month && artifact.view === view,
+  );
+  const title = variable === "temperature" ? "Temperature" : "Precipitation";
+  const pageLinks = months.map((item) => `<a class="${item === month ? "selected" : ""}" href="${link({ tab: "forecasts", variable, month: item, view })}">${item}</a>`).join("");
+  const viewLinks = ["anomaly", "probability", "agreement"].map((item) => {
+    const label = item === "anomaly" ? "Mean anomaly" : item === "probability" ? "Probability" : "Member agreement";
+    const targetMonths = variableArtifacts
+      .filter((artifact) => artifact.view === item)
+      .map((artifact) => artifact.valid_month);
+    const targetMonth = targetMonths.includes(month) ? month : targetMonths.sort()[0] || month;
+    return `<a class="${item === view ? "selected" : ""}" href="${link({ tab: "forecasts", variable, month: targetMonth, view: item })}">${label}</a>`;
+  }).join("");
+  const artifactBySource = new Map(artifacts.map((artifact) => [artifact.source_id, artifact]));
+  const cards = catalog.sources.map((source) => {
+    const artifact = artifactBySource.get(source.id);
+    if (!artifact) {
+      return `<article class="map-card unavailable">
+        <div><p class="eyebrow">${escapeHtml(source.provider)}</p><h2>${escapeHtml(source.name)}</h2></div>
+        <p>No ${escapeHtml(view)} map is installed for ${escapeHtml(month || "this month")}.</p>
+        <p>${escapeHtml(source.status)}</p>
+        <p class="muted">${escapeHtml(source.member_treatment)}</p>
+        <p><a href="${link({ tab: "sources" })}">View source details</a></p>
+      </article>`;
+    }
+    return `<article class="map-card">
+      <div><p class="eyebrow">${escapeHtml(source.provider)}</p><h2>${escapeHtml(source.name)}</h2></div>
+      <img src="${escapeHtml(artifact.path)}" alt="${escapeHtml(title)} forecast map from ${escapeHtml(source.name)} for ${escapeHtml(month)}">
+      <p>${escapeHtml(artifact.member_treatment)}</p>
+      <p class="muted">Run: ${escapeHtml(artifact.initialization)} · Climatology: ${escapeHtml(artifact.climatology)}</p>
+    </article>`;
+  }).join("");
+  app.innerHTML = `
+    <section class="intro">
+      <p class="eyebrow">Latest local refresh: ${new Date(catalog.generated_at).toLocaleString()}</p>
+      <h1>${title} forecasts</h1>
+      <p>Compare every locally available source for one valid month.</p>
+    </section>
+    <nav class="subnav" aria-label="Forecast variable">
+      <a class="${variable === "temperature" ? "selected" : ""}" href="${link({ tab: "forecasts", variable: "temperature" })}">Temperature</a>
+      <a class="${variable === "precipitation" ? "selected" : ""}" href="${link({ tab: "forecasts", variable: "precipitation" })}">Precipitation</a>
+    </nav>
+    <nav class="subnav months" aria-label="Valid month">${pageLinks || "No locally refreshed maps yet."}</nav>
+    <nav class="subnav" aria-label="Forecast view">${viewLinks}</nav>
+    <section class="map-grid">${cards || `<p class="empty">No locally refreshed maps are available yet.</p>`}</section>`;
+};
+
+fetch("catalog.json")
+  .then((response) => response.json())
+  .then((catalog) => {
+    document.querySelector(`[data-tab="${tab}"]`).classList.add("selected");
+    if (tab === "sources") renderSources(catalog);
+    else renderForecasts(catalog);
+  })
+  .catch((error) => {
+    app.innerHTML = `<p class="empty">Unable to load the local catalog: ${escapeHtml(error.message)}</p>`;
+  });
