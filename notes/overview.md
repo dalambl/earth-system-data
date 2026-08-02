@@ -6,6 +6,12 @@ target regions, and producing signals for hydrology and energy-demand work.
 
 ## Current status
 
+**2026-08-02** — A staged plan now covers a 60°N rendering extent, issue-time
+and valid-period selectors, complete selected-run local archives, explicit map
+semantics and climatologies, ECMWF extended-range and Met Office GloSea6
+adapters, optional wind and composite maps, and Cloudflare Pages/R2
+publication. It is planning only; no work on these changes has started.
+
 **2026-08-02** — Technical reconnaissance of the related
 [dynamical.org](https://dynamical.org) platform has been recorded in
 `016-dynamical-org-technical-report.md`. Its public site is a Cloudflare Pages
@@ -40,10 +46,9 @@ CONUS monthly maps, and serves the two-tab site.
 
 ## Plan
 
-- Add region definitions and deterministic spatial aggregation after the
-  first CONUS product is reproducible.
-- Add model evaluation and publication workflows after local inspection is
-  established.
+- Implement the staged forecast-expansion and Cloudflare-publication plan in
+  [020](020-forecast-expansion-and-publication-plan.md), beginning with the
+  configurable 60°N rendering extent and selected-run local archive.
 
 ## Notes index
 
@@ -60,3 +65,4 @@ CONUS monthly maps, and serves the two-tab site.
 | [017](017-seas5-local-site.md) | Local ECMWF SEAS5 maps | Added a CDS-backed CONUS SEAS5 adapter using postprocessed 51-member anomalies, with mean-anomaly, member-probability, and agreement maps. |
 | [018](018-climate-outlook-rename.md) | Climate Outlook rename | Renamed the repository, Python package, local application, and GitHub remote from Earth System Data to Climate Outlook. |
 | [019](019-public-readme.md) | Public README | Reframed the README around the local forecast viewer, supported products, map interpretation, setup, and current scope. |
+| [020](020-forecast-expansion-and-publication-plan.md) | Forecast expansion and publication plan | Plans the 60°N domain, selected-run local archive, source semantics and climatologies, two additional systems, optional wind, provenance-rich composites, and Cloudflare Pages/R2 publication. |
