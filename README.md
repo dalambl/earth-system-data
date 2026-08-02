@@ -2,7 +2,7 @@
 
 Climate Outlook
 turns public numerical weather prediction products into comparable monthly maps
-for the contiguous United States (CONUS), with the eventual goal of producing maps for the whole globe.
+for North America through 60°N, including southern and central Canada.
 
 It currently refreshes and displays:
 
@@ -10,13 +10,23 @@ It currently refreshes and displays:
   CPC's published next-month below/near/above-normal probabilities.
 - **ECMWF SEAS5** monthly temperature and precipitation anomalies from the
   Copernicus Climate Data Store (CDS), together with member probability and
-  agreement maps when CDS credentials are available.
+  agreement maps and a 10 m member-mean wind overlay when CDS credentials are
+  available.
+
+The source catalogue also records the planned ECMWF extended-range and Met
+Office GloSea6 integrations. Their maps remain unavailable until their
+respective real-time and hindcast access routes are configured.
 
 ## What the maps mean
 
 An anomaly is a departure from that provider's own model climatology. It is not
 necessarily a departure from observed weather normals, and values from
 different providers should be compared with that distinction in mind.
+
+Every forecast view keeps its issue month and valid month separate. A member
+agreement map is an uncalibrated concentration signal, not a probability. Wind
+arrows point toward the direction air is flowing and show the 10 m ensemble-mean
+wind anomaly, not the meteorological direction *from* or an 850-hPa wind.
 
 ## Run it locally
 
@@ -55,7 +65,7 @@ NOAA CPC / ECMWF CDS
 normalized per-run Zarr data
           │
           ▼
-CONUS map images + catalog.json
+North American map images + catalog.json
           │
           ▼
 local static forecast site
@@ -83,7 +93,18 @@ Useful commands:
 uv run climate-outlook       # package entrypoint
 uv run refresh-forecasts     # download, normalize, and render forecasts
 uv run forecast-site         # serve the generated local catalog
+uv run prepare-public-site   # copy catalogued public assets into data/public
 ```
+
+## Publication
+
+`.github/workflows/publish-cloudflare-pages.yml` is a manually triggered
+Cloudflare Pages publication workflow. It refreshes forecasts, prepares only
+the catalogued static assets, and deploys them with runtime-only GitHub secrets.
+Before enabling it, configure `CDSAPI_URL`, `CDSAPI_KEY`,
+`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, and the `CF_PAGES_PROJECT`
+repository variable. Raw downloads, normalized Zarr stores, manifests, and
+credentials are never published.
 
 ## Repository layout
 
@@ -95,8 +116,8 @@ uv run forecast-site         # serve the generated local catalog
 
 ## Status and direction
 
-The present product is deliberately narrow: a reproducible, local CONUS view
-of available CFSv2 and SEAS5 seasonal guidance. Planned work focuses on region
-definitions, deterministic spatial aggregation, model evaluation, and
-publication workflows. The running project record is in
+The present product is deliberately local-first: a reproducible North American
+view of available CFSv2 and SEAS5 seasonal guidance. The running implementation
+checklist and remaining source-access, historical, composite, and publication
+work are in
 [notes/overview.md](notes/overview.md).
