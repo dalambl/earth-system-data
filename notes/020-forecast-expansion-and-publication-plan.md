@@ -2,7 +2,50 @@
 
 ## Status
 
-Plan only. No data retrieval, map changes, new source adapter, or deployment is part of this note.
+Implementation is in progress. The checklist below is the source of truth: a
+checked item is implemented and verified; an unchecked item remains planned or
+requires source access, historical data, or deployment configuration.
+
+## Implementation checklist
+
+### Product foundation
+
+- [x] Render North American maps through 60°N, including Canadian provinces.
+- [x] Preserve forecast issue month in the catalog, map path, card, and URL;
+  restrict valid-period choices to the selected issue.
+- [x] Retain CFSv2 and SEAS5 raw responses, exact requests/URLs, checksums,
+  metadata manifests, normalized Zarr stores, and rendered artifacts locally.
+- [x] Refresh the current CFSv2 and 60°N SEAS5 products locally without
+  committing data or credentials.
+- [x] Explain mean anomaly, probability, member agreement, and climatology
+  separately in the Sources tab.
+
+### Source expansion and historical archive
+
+- [x] Add transparent source profiles for ECMWF ENS extended range and Met
+  Office GloSea6, including their access and climatology requirements.
+- [x] Review official historical/reforecast availability and define the
+  source-by-source archive and append approach below.
+- [ ] Obtain and record the required access/terms for ECMWF extended range and
+  the selected GloSea6 delivery route.
+- [ ] Implement and test real-time plus historical adapters for both sources.
+- [ ] Backfill the approved historical scope using resumable chunks and append
+  each new source issue thereafter.
+
+### Derived products and publication
+
+- [x] Render an explicitly experimental equal-weight mean-anomaly composite
+  when CFSv2 and SEAS5 share an issue and valid month; write a source/weight
+  receipt beside each map.
+- [ ] Build verified, weighted anomaly composites from held-out hindcasts.
+- [ ] Add compatible probability and member-agreement composites; do not
+  substitute either for the other.
+- [ ] Decide whether compatible source coverage justifies an 850-hPa wind
+  overlay, then implement it only if approved.
+- [x] Prepare a deployable static site and add a manual Cloudflare Pages
+  publication workflow that consumes deployment secrets only at runtime.
+- [ ] Configure the Cloudflare project, protected secrets, preview/production
+  environments, R2 policy if required by asset volume, domain, and monitoring.
 
 ## Objective
 
@@ -33,6 +76,28 @@ if an explicit latest-available comparison mode is later added.
 “All data locally” means all available variables, leads, ensemble members, and matching climatology/reforecast inputs for each selected real-time run. It does not mean backfilling every historical run or mirroring an entire provider archive. The refresh command must record the selected scope and report disk use before large downloads.
 
 For every source/run, retain the immutable provider response, request or URL, checksums, provider metadata, and a normalized per-run Zarr store. The Zarr store retains native grid coordinates plus issue, lead, valid time, member, variable, units, processing, and climatology identifiers. Derived fields and rendered PNGs stay separate. `data/` remains ignored by Git and no credentials or downloaded forecasts are published.
+
+### Historical archive and incremental append
+
+Historical data is required for source-specific skill checks and eventually for
+verified composite weights. Backfill only after the source-specific access and
+volume probe succeeds; then append each new operational issue without changing
+previous immutable runs. Store historical data under the same raw, normalized,
+and manifest contract as real-time data, but add `kind: reforecast` and the
+historical initialization date to each manifest.
+
+| Source | Confirmed historical dataset | Backfill plan | Incremental append |
+|---|---|---|---|
+| NOAA CFSv2 | The CFSv2 reforecast configuration covers 1982–2010. | First identify and test the current NOAA/NCEI bulk endpoint and a one-issue slice. Backfill the selected temperature, precipitation, and wind variables by initialization date and lead; resume from a manifest-backed `(issue, member, variable)` cursor. | Archive each new operational CFSv2 issue after its source files stabilize; keep it separate from the fixed reforecast archive. |
+| ECMWF SEAS5 / C3S seasonal | C3S documents common reforecasts for at least 1993–2016. The postprocessed anomaly product is real-time only. | Retrieve original or monthly-statistics reforecast fields plus matching model climate, then calculate anomalies and tercile thresholds locally. Process one initialization month at a time and validate member/lead coverage before advancing. | Retrieve the monthly real-time run and its matching reforecast context when the provider publishes it; preserve CDS request JSON and dataset metadata. |
+| ECMWF ENS extended range | ECMWF runs an approximately 20-year, 11-member reforecast context for extended-range calibration; access requires the appropriate service agreement. | After access is granted, request weekly 2 m temperature, precipitation, and optional 850-hPa wind in a small North American test window. Backfill by Monday/Thursday reference date in bounded batches, recording model cycle and reference-date window. | On each enabled forecast/reforecast cycle, append the new weekly run and the matching rolling reforecast window; never overwrite a prior model cycle. |
+| Met Office GloSea6 | GloSea6 documents 1993–2016 hindcasts; its documented setup has four monthly start dates, 24 years, and seven members per year/start date. | Confirm whether C3S S2S or the Met Office delivery is the authorized route, then backfill one start-date/month combination at a time with raw members and matching hindcasts. Keep model-version boundaries separate. | Append the provider's weekly lagged-ensemble product and any newly released hindcast/model-version material after validating terms, issue time, members, and variables. |
+
+For every backfill, the refresh command must first estimate file count and disk
+use, write a durable cursor before downloading, verify checksums and expected
+coordinates after normalization, and atomically mark a chunk complete only when
+its raw files, Zarr store, and manifest all exist. Failed or partial chunks must
+remain distinguishable from complete runs and be safe to resume.
 
 ### Map vocabulary and source explanations
 

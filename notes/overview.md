@@ -6,11 +6,11 @@ target regions, and producing signals for hydrology and energy-demand work.
 
 ## Current status
 
-**2026-08-02** — A staged plan now covers a 60°N rendering extent, issue-time
-and valid-period selectors, complete selected-run local archives, explicit map
-semantics and climatologies, ECMWF extended-range and Met Office GloSea6
-adapters, optional wind and composite maps, and Cloudflare Pages/R2
-publication. It is planning only; no work on these changes has started.
+**2026-08-02** — The forecast-expansion plan is now a living checklist. The
+60°N/issue-aware local catalog, run manifests, source explanations, source
+profiles, an experimental mean-anomaly composite, and Cloudflare Pages
+publication foundation are complete. Historical backfills, new-source adapters,
+verified composite weights, wind, and deployment configuration remain open.
 
 **2026-08-02** — Technical reconnaissance of the related
 [dynamical.org](https://dynamical.org) platform has been recorded in
