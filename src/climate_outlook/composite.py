@@ -40,9 +40,12 @@ def _anomaly_values(data_dir: Path, artifact: MapArtifact) -> xr.DataArray:
         / f"{artifact.run_id}.zarr"
     )
     with xr.open_zarr(normalized) as dataset:
-        name = f"{artifact.variable.value}_anomaly"
-        if name not in dataset:
-            name = f"{name}_members"
+        names = [
+            f"{artifact.variable.value}_anomaly",
+            f"{artifact.variable.value}_anomaly_members",
+            artifact.variable.value,
+        ]
+        name = next(name for name in names if name in dataset)
         values = dataset[name]
         if "number" in values.dims:
             values = values.mean("number")
