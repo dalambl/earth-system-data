@@ -26,6 +26,8 @@ requires source access, historical data, or deployment configuration.
   Office GloSea6, including their access and climatology requirements.
 - [x] Review official historical/reforecast availability and define the
   source-by-source archive and append approach below.
+- [x] Implement durable archive cursors, download-size estimates, and atomic
+  complete-run markers for current and future backfill chunks.
 - [ ] Obtain and record the required access/terms for ECMWF extended range and
   the selected GloSea6 delivery route.
 - [ ] Implement and test real-time plus historical adapters for both sources.
