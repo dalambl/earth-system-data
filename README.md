@@ -1,9 +1,8 @@
 # Climate Outlook
 
-Climate Outlook is an experimental, local-first seasonal forecast viewer. It
+Climate Outlook
 turns public numerical weather prediction products into comparable monthly maps
-for the contiguous United States (CONUS), with the eventual goal of producing
-regional signals useful for hydrology and energy-demand analysis.
+for the contiguous United States (CONUS), with the eventual goal of producing maps for the whole globe.
 
 It currently refreshes and displays:
 
@@ -13,22 +12,11 @@ It currently refreshes and displays:
   Copernicus Climate Data Store (CDS), together with member probability and
   agreement maps when CDS credentials are available.
 
-The project downloads source files into local Git-ignored storage, normalizes
-them into Zarr datasets, renders static map images, and serves a small browser
-catalog on `127.0.0.1`. It is research tooling—not an operational forecast
-service, a calibrated decision product, or a general-purpose Python library.
-
 ## What the maps mean
 
 An anomaly is a departure from that provider's own model climatology. It is not
 necessarily a departure from observed weather normals, and values from
 different providers should be compared with that distinction in mind.
-
-CFSv2 E3 anomaly maps are CPC-published ensemble means. Its next-month maps
-are CPC's published categorical probabilities. SEAS5 member probability is the
-share of members above or below ECMWF's model climate; member agreement is the
-difference between those shares. Neither SEAS5 measure is presented as a
-calibrated tercile forecast.
 
 ## Run it locally
 
