@@ -10,7 +10,8 @@ target regions, and producing signals for hydrology and energy-demand work.
 60°N/issue-aware local catalog, run manifests, source explanations, source
 profiles, an experimental mean-anomaly composite, SEAS5 10 m member-mean wind
 overlay, and a catalog-validated Cloudflare Pages publication foundation are
-complete. Historical backfills, new-source adapters, verified composite
+complete. The local viewer now presents one source profile per row and larger,
+two-column forecast maps. Historical backfills, new-source adapters, verified composite
 weights, compatible probability/agreement composites, optional cross-source
 850-hPa wind, and deployment configuration remain open.
 
@@ -67,4 +68,4 @@ CONUS monthly maps, and serves the two-tab site.
 | [017](017-seas5-local-site.md) | Local ECMWF SEAS5 maps | Added a CDS-backed CONUS SEAS5 adapter using postprocessed 51-member anomalies, with mean-anomaly, member-probability, and agreement maps. |
 | [018](018-climate-outlook-rename.md) | Climate Outlook rename | Renamed the repository, Python package, local application, and GitHub remote from Earth System Data to Climate Outlook. |
 | [019](019-public-readme.md) | Public README | Reframed the README around the local forecast viewer, supported products, map interpretation, setup, and current scope. |
-| [020](020-forecast-expansion-and-publication-plan.md) | Forecast expansion and publication plan | Living delivery checklist for the 60°N issue-aware archive, source semantics and climatologies, new-source intake, verified SEAS5 10 m wind maps, provenance-rich composites, and Cloudflare Pages/R2 publication. |
+| [020](020-forecast-expansion-and-publication-plan.md) | Forecast expansion and publication plan | Living delivery checklist for the 60°N issue-aware archive, source semantics and climatologies, readable source/map layout, new-source intake, verified SEAS5 10 m wind maps, provenance-rich composites, and Cloudflare Pages/R2 publication. |
