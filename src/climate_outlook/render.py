@@ -170,10 +170,10 @@ def render_map(
         u = wind.u.isel(latitude=slice(None, None, step), longitude=slice(None, None, step))
         v = wind.v.isel(latitude=slice(None, None, step), longitude=slice(None, None, step))
         axis.quiver(
-            u.longitude,
-            u.latitude,
-            u,
-            v,
+            u.longitude.values,
+            u.latitude.values,
+            u.values,
+            v.values,
             color="#202020",
             scale=180,
             width=0.002,
