@@ -24,6 +24,7 @@ class ForecastView(StrEnum):
     ANOMALY = "anomaly"
     PROBABILITY = "probability"
     AGREEMENT = "agreement"
+    WIND = "wind"
 
 
 class SourceProfile(BaseModel):
@@ -41,7 +42,12 @@ class SourceProfile(BaseModel):
     horizon: str = Field(min_length=1)
     ensemble: str = Field(min_length=1)
     aggregation: str = Field(min_length=1)
+    mean_anomaly: str = Field(min_length=1)
+    probability: str = Field(min_length=1)
+    agreement: str = Field(min_length=1)
+    wind: str = Field(min_length=1)
     climatology: str = Field(min_length=1)
+    climatology_definition: str = Field(min_length=1)
     available_variables: list[str]
     status: str = Field(min_length=1)
     member_treatment: str = Field(min_length=1)
@@ -53,6 +59,7 @@ class MapArtifact(BaseModel):
     source_id: str = Field(min_length=1)
     variable: ForecastVariable
     view: ForecastView
+    issue_month: str = Field(pattern=r"^\d{4}-\d{2}$")
     valid_month: str = Field(pattern=r"^\d{4}-\d{2}$")
     path: str = Field(min_length=1)
     run_id: str = Field(min_length=1)

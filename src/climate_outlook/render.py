@@ -13,7 +13,7 @@ from matplotlib.colors import BoundaryNorm, ListedColormap
 
 from climate_outlook.models import ForecastVariable
 
-CONUS_EXTENT = (-125, -66, 24, 50)
+NORTH_AMERICA_60N_EXTENT = (-150, -45, 15, 60)
 
 
 @dataclass(frozen=True)
@@ -29,6 +29,13 @@ class RenderMetadata:
     source_name: str
     initialization: str
     climatology: str
+
+
+@dataclass(frozen=True)
+class WindOverlay:
+    u: xr.DataArray
+    v: xr.DataArray
+    description: str = "10 m member-mean wind; arrows point toward the direction of flow"
 
 
 STYLES = {
@@ -109,8 +116,9 @@ def render_anomaly(
     variable: ForecastVariable,
     output: Path,
     metadata: RenderMetadata,
+    wind: WindOverlay | None = None,
 ) -> None:
-    render_map(values, STYLES[variable], output, metadata)
+    render_map(values, STYLES[variable], output, metadata, wind)
 
 
 def render_probability(values: xr.DataArray, output: Path, metadata: RenderMetadata) -> None:
@@ -130,9 +138,10 @@ def render_map(
     style: RenderStyle,
     output: Path,
     metadata: RenderMetadata,
+    wind: WindOverlay | None = None,
 ) -> None:
     output.parent.mkdir(parents=True, exist_ok=True)
-    projection = ccrs.LambertConformal(central_longitude=-96, central_latitude=38)
+    projection = ccrs.LambertConformal(central_longitude=-98, central_latitude=38)
     figure, raw_axis = plt.subplots(
         figsize=(8.5, 5.25),
         layout="constrained",
@@ -141,7 +150,7 @@ def render_map(
     axis = cast(GeoAxes, raw_axis)
     cmap = ListedColormap(style.colors)
     norm = BoundaryNorm(style.bounds, cmap.N, extend="both")
-    axis.set_extent(CONUS_EXTENT, crs=ccrs.PlateCarree())
+    axis.set_extent(NORTH_AMERICA_60N_EXTENT, crs=ccrs.PlateCarree())
     axis.add_feature(cfeature.LAND.with_scale("50m"), facecolor="#f5f2ec")
     axis.add_feature(cfeature.OCEAN.with_scale("50m"), facecolor="#d8e5eb")
     axis.add_feature(cfeature.BORDERS.with_scale("50m"), linewidth=0.5)
@@ -156,13 +165,34 @@ def render_map(
         shading="auto",
         transform=ccrs.PlateCarree(),
     )
+    if wind:
+        step = max(1, max(wind.u.sizes["latitude"], wind.u.sizes["longitude"]) // 20)
+        u = wind.u.isel(latitude=slice(None, None, step), longitude=slice(None, None, step))
+        v = wind.v.isel(latitude=slice(None, None, step), longitude=slice(None, None, step))
+        axis.quiver(
+            u.longitude.values,
+            u.latitude.values,
+            u.values,
+            v.values,
+            color="#202020",
+            scale=180,
+            width=0.002,
+            transform=ccrs.PlateCarree(),
+        )
     month = values.valid_month.dt.strftime("%B %Y").item()
     axis.set_title(f"{metadata.source_name} · {month}", fontsize=13, weight="bold")
     figure.colorbar(mesh, ax=axis, shrink=0.82, pad=0.03, extend="both", label=style.unit)
     figure.text(
         0.5,
         0.01,
-        f"{style.title}; initialized {metadata.initialization}; relative to {metadata.climatology}",
+        "\n".join(
+            part
+            for part in [
+                f"{style.title}; initialized {metadata.initialization}; relative to {metadata.climatology}",
+                wind.description if wind else None,
+            ]
+            if part
+        ),
         ha="center",
         fontsize=8,
     )

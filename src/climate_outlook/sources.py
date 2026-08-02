@@ -18,7 +18,24 @@ CFSV2_PROFILE = SourceProfile(
     horizon="Approximately nine months",
     ensemble="40 members in E3",
     aggregation="CPC-published monthly E3 ensemble mean",
+    mean_anomaly=(
+        "A CPC-published mean of the latest 10-day, 40-member E3 window; it is not "
+        "recomputed by this application."
+    ),
+    probability=(
+        "CPC's next-month below/near/above-normal product is provider-published. Colours "
+        "identify the most likely category and its probability."
+    ),
+    agreement=(
+        "Unavailable: the published E3 fields are means, not member-resolved inputs. The "
+        "catalog will not infer agreement from them."
+    ),
+    wind="Unavailable: the configured CPC E3 inputs do not include member-resolved wind.",
     climatology="CFSv2 1991–2020 hindcast climatology",
+    climatology_definition=(
+        "The provider's CFSv2 hindcast reference, recorded from each downloaded product's "
+        "metadata. It is model climate, not an observed weather normal."
+    ),
     available_variables=[
         "2 m temperature anomaly",
         "precipitation-rate anomaly",
@@ -44,12 +61,32 @@ SEAS5_PROFILE = SourceProfile(
     source_url="https://cds.climate.copernicus.eu/datasets/seasonal-postprocessed-single-levels",
     documentation_url="https://confluence.ecmwf.int/display/FUG/Section%2B8.3%2BSeasonal%2BOutput",
     native_resolution="Approximately 36 km",
-    delivery_resolution="1° regular CDS grid for the initial local product",
+    delivery_resolution="1° regular CDS grid over North America through 60°N",
     cadence="Monthly",
     horizon="Six monthly leads in the current CDS postprocessed product",
     ensemble="51 members through month 7; 15 members for quarterly extension",
     aggregation="Monthly member anomalies, then arithmetic ensemble mean",
+    mean_anomaly=(
+        "The arithmetic mean of retained monthly member anomalies supplied by CDS, in the "
+        "provider's model-climate reference frame."
+    ),
+    probability=(
+        "The fraction of members above or below the provider-native model climate. This is "
+        "not a calibrated tercile probability."
+    ),
+    agreement=(
+        "The uncalibrated signed difference between members above and below model climate. "
+        "Positive values favour above-climate members; negative values favour below-climate."
+    ),
+    wind=(
+        "A 10 m member-mean u/v anomaly overlay is available on SEAS5 anomaly maps. Arrows "
+        "point toward the direction of flow and are not 850-hPa winds."
+    ),
     climatology="Lead- and location-matched SEAS5 seasonal model climate",
+    climatology_definition=(
+        "CDS postprocessed anomalies use the matching SEAS5 model/reforecast climate for "
+        "the initialization, lead, calendar month, location, variable, and system."
+    ),
     available_variables=[
         "2 m temperature anomaly",
         "precipitation-rate anomaly",
@@ -63,6 +100,149 @@ SEAS5_PROFILE = SourceProfile(
     ),
 )
 
+EXTENDED_RANGE_PROFILE = SourceProfile(
+    id="ecmwf-extended-range",
+    name="ECMWF ENS extended range",
+    provider="ECMWF",
+    description=(
+        "ECMWF's global extended-range ensemble bridges daily weather guidance and seasonal "
+        "outlooks with weekly products through day 46."
+    ),
+    source_url="https://www.ecmwf.int/en/forecasts/datasets/extended-range-ensemble-reforecasts-1-jan-starts-1981-2016",
+    documentation_url="https://confluence.ecmwf.int/pages/viewpage.action?pageId=435814838",
+    native_resolution="O320 octahedral grid (extended range)",
+    delivery_resolution="0.4° regular grid or provider-native grid, after access is configured",
+    cadence="Daily forecasts; Monday/Thursday reforecasts",
+    horizon="Six weekly products through day 46",
+    ensemble="100 perturbed members plus control; reforecast membership differs by product",
+    aggregation="Not installed; retain member-resolved weekly means before deriving any view",
+    mean_anomaly=(
+        "Will use provider weekly mean anomalies relative to the matching extended-range "
+        "model climate, with the provider processing recorded per run."
+    ),
+    probability=(
+        "Unavailable until real-time members and the matching reforecast thresholds are "
+        "retrieved; it will not be inferred from a mean map."
+    ),
+    agreement=(
+        "Unavailable until member-resolved weekly values are locally retained. If added, it "
+        "will be labelled as uncalibrated member agreement rather than probability."
+    ),
+    wind="Planned: use 850-hPa member-mean u/v only after compatible fields are retrieved.",
+    climatology="ECMWF extended-range model climate derived from reforecasts",
+    climatology_definition=(
+        "The matching weekly, lead-dependent extended-range reforecast climate used by ECMWF "
+        "for calibration. Its cycle, reference dates, and member count must be retained per run."
+    ),
+    available_variables=[
+        "Planned: 2 m temperature anomaly",
+        "Planned: total precipitation anomaly",
+        "Planned: 850 hPa zonal and meridional wind",
+    ],
+    status="Not enabled: real-time and hindcast retrieval require an ECMWF service agreement",
+    member_treatment=(
+        "No maps are installed. The adapter will archive weekly members and matched "
+        "reforecasts before computing anomalies, probabilities, or agreement."
+    ),
+)
+
+GLOSEA6_PROFILE = SourceProfile(
+    id="met-office-glosea6",
+    name="Met Office GloSea6",
+    provider="UK Met Office",
+    description=(
+        "GloSea6 is the Met Office's coupled global seasonal ensemble system, providing "
+        "an independent six-month seasonal signal alongside CFSv2 and SEAS5."
+    ),
+    source_url="https://www.metoffice.gov.uk/research/climate/seasonal-to-decadal/gpc-outlooks/user-guide/global-seasonal-forecasting-system-glosea6",
+    documentation_url="https://www.metoffice.gov.uk/research/climate/seasonal-to-decadal/operational-systems",
+    native_resolution="0.8° latitude × 0.5° longitude atmosphere; 0.25° ocean",
+    delivery_resolution="To be recorded from the enabled C3S or Met Office delivery",
+    cadence="Weekly seasonal product from a three-week lagged-member window",
+    horizon="Six months",
+    ensemble="42-member weekly seasonal forecast; hindcast membership is source-specific",
+    aggregation="Not installed; preserve provider-delivered member and calibration metadata",
+    mean_anomaly=(
+        "Will be a member mean relative to the matched GloSea6 hindcast/model climate, unless "
+        "the provider supplies an explicitly processed anomaly product."
+    ),
+    probability=(
+        "Unavailable until the selected delivery path provides real-time members and matched "
+        "hindcast thresholds."
+    ),
+    agreement=(
+        "Unavailable until member-resolved values are retained. Any future agreement product "
+        "will remain distinct from calibrated/provider probability."
+    ),
+    wind="Planned: use 850-hPa member-mean u/v only after compatible fields are retrieved.",
+    climatology="Matching GloSea6 hindcast/model climate",
+    climatology_definition=(
+        "GloSea6 uses a forecast and hindcast ensemble for calibration and skill assessment. "
+        "Record its model configuration, reference years, issue date, lead, and calendar month "
+        "from the enabled delivery metadata."
+    ),
+    available_variables=[
+        "Planned: 2 m temperature anomaly",
+        "Planned: precipitation anomaly",
+        "Planned: 850 hPa zonal and meridional wind",
+    ],
+    status="Not enabled: confirm C3S or Met Office real-time and hindcast access before retrieval",
+    member_treatment=(
+        "No maps are installed. The adapter will retain the provider's lagged ensemble and "
+        "matched hindcast context before producing a derived map."
+    ),
+)
+
+COMPOSITE_PROFILE = SourceProfile(
+    id="multi-source-experimental",
+    name="Experimental multi-source blend",
+    provider="Climate Outlook",
+    description=(
+        "An experimental comparison product that combines only compatible locally retained "
+        "inputs and publishes a receipt of the contributing source runs and weights."
+    ),
+    source_url="https://github.com/dalambl/climate-outlook",
+    documentation_url="https://github.com/dalambl/climate-outlook/blob/main/notes/020-forecast-expansion-and-publication-plan.md",
+    native_resolution="No native grid; rendered on the first eligible source grid",
+    delivery_resolution="The grid and source list are recorded in each composite receipt",
+    cadence="Only when at least two compatible source runs share an issue and valid month",
+    horizon="Limited to compatible locally retained inputs",
+    ensemble="No combined ensemble is assumed",
+    aggregation="Experimental equal-weight mean of source-native anomalies",
+    mean_anomaly=(
+        "Available only when at least two eligible anomaly fields share an issue and valid "
+        "month. Current equal weights are experimental, not skill-based."
+    ),
+    probability=(
+        "Unavailable until compatible calibrated or member-derived tercile probabilities and "
+        "verification-based weights are installed."
+    ),
+    agreement=(
+        "Unavailable until multiple sources provide compatible member-resolved agreement inputs."
+    ),
+    wind="Unavailable: no multi-source wind blend is defined.",
+    climatology="Retains each contributing source's native model climate",
+    climatology_definition=(
+        "This product does not claim a new common observed normal. Its receipt identifies the "
+        "climatology used by every contributing source."
+    ),
+    available_variables=[
+        "Experimental: 2 m temperature anomaly",
+        "Experimental: precipitation anomaly",
+    ],
+    status="Experimental; no probability or member-agreement composite is installed",
+    member_treatment=(
+        "Inputs are source-level anomaly means. The product does not pool individual ensemble "
+        "members or reinterpret member agreement as probability."
+    ),
+)
+
 
 def source_profiles() -> list[SourceProfile]:
-    return [CFSV2_PROFILE, SEAS5_PROFILE]
+    return [
+        CFSV2_PROFILE,
+        SEAS5_PROFILE,
+        EXTENDED_RANGE_PROFILE,
+        GLOSEA6_PROFILE,
+        COMPOSITE_PROFILE,
+    ]

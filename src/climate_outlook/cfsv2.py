@@ -9,6 +9,7 @@ import httpx
 import xarray as xr
 
 from climate_outlook.models import ForecastVariable, ForecastView, MapArtifact
+from climate_outlook.provenance import write_run_manifest
 from climate_outlook.render import RenderMetadata, render_anomaly, render_probability
 
 CFSV2_URLS = {
@@ -30,6 +31,14 @@ def _run_id(initial_time: str) -> str:
     first = datetime.strptime(f"{month} {start} {year}", "%b %d %Y")
     last = datetime.strptime(f"{month} {end} {year}", "%b %d %Y")
     return f"cfsv2-e3-{first:%Y%m%d}-{last:%Y%m%d}"
+
+
+def _issue_month(initialization: str) -> str:
+    compact = re.search(r"(\d{4})(\d{2})\d{2}", initialization)
+    if compact:
+        return f"{compact.group(1)}-{compact.group(2)}"
+    run_id = _run_id(initialization)
+    return f"{run_id[10:14]}-{run_id[14:16]}"
 
 
 def _download(url: str, output: Path) -> None:
@@ -125,6 +134,7 @@ def _refresh_anomalies(data_dir: Path) -> list[MapArtifact]:
     )
     precipitation, _, _ = _anomaly(run_dir / "glbPrecMon.nc", ForecastVariable.PRECIPITATION)
     run_id = run_dir.name
+    issue_month = _issue_month(initialization)
     normalized = xr.Dataset({temperature.name: temperature, precipitation.name: precipitation})
     normalized.attrs = {
         "source": "NOAA CFSv2 E3",
@@ -136,6 +146,14 @@ def _refresh_anomalies(data_dir: Path) -> list[MapArtifact]:
     normalized_path = data_dir / "normalized" / "cfsv2" / f"{run_id}.zarr"
     normalized_path.parent.mkdir(parents=True, exist_ok=True)
     normalized.to_zarr(normalized_path, mode="w")
+    write_run_manifest(
+        run_dir,
+        source_id="cfsv2-e3",
+        run_id=run_id,
+        initialization=initialization,
+        climatology=climatology,
+        request={"urls": {variable.value: url for variable, url in CFSV2_URLS.items()}},
+    )
 
     artifacts: list[MapArtifact] = []
     for variable, values in [
@@ -145,7 +163,14 @@ def _refresh_anomalies(data_dir: Path) -> list[MapArtifact]:
         for month in values.valid_month:
             month_values = values.sel(valid_month=month)
             valid_month = month_values.valid_month.dt.strftime("%Y-%m").item()
-            relative_path = Path("maps") / variable.value / "anomaly" / valid_month / "cfsv2-e3.png"
+            relative_path = (
+                Path("maps")
+                / variable.value
+                / "anomaly"
+                / issue_month
+                / valid_month
+                / "cfsv2-e3.png"
+            )
             render_anomaly(
                 month_values,
                 variable,
@@ -161,6 +186,7 @@ def _refresh_anomalies(data_dir: Path) -> list[MapArtifact]:
                     source_id="cfsv2-e3",
                     variable=variable,
                     view=ForecastView.ANOMALY,
+                    issue_month=issue_month,
                     valid_month=valid_month,
                     path=relative_path.as_posix(),
                     run_id=run_id,
@@ -181,6 +207,7 @@ def _refresh_probability(data_dir: Path) -> list[MapArtifact]:
         run_dir / "precipitation-probability.nc", ForecastVariable.PRECIPITATION
     )
     run_id = run_dir.name
+    issue_month = _issue_month(initialization)
     normalized = xr.Dataset({temperature.name: temperature, precipitation.name: precipitation})
     normalized.attrs = {
         "source": "NOAA CFSv2 monthly probability",
@@ -192,6 +219,17 @@ def _refresh_probability(data_dir: Path) -> list[MapArtifact]:
     normalized_path = data_dir / "normalized" / "cfsv2" / f"{run_id}.zarr"
     normalized_path.parent.mkdir(parents=True, exist_ok=True)
     normalized.to_zarr(normalized_path, mode="w")
+    write_run_manifest(
+        run_dir,
+        source_id="cfsv2-e3",
+        run_id=run_id,
+        initialization=initialization,
+        climatology=climatology,
+        request={
+            "product": "CPC monthly probability",
+            "valid_month": temperature.valid_month.dt.strftime("%Y-%m").item(),
+        },
+    )
 
     artifacts: list[MapArtifact] = []
     for variable, values in [
@@ -200,7 +238,14 @@ def _refresh_probability(data_dir: Path) -> list[MapArtifact]:
     ]:
         month_values = values.isel(valid_month=0)
         valid_month = month_values.valid_month.dt.strftime("%Y-%m").item()
-        relative_path = Path("maps") / variable.value / "probability" / valid_month / "cfsv2-e3.png"
+        relative_path = (
+            Path("maps")
+            / variable.value
+            / "probability"
+            / issue_month
+            / valid_month
+            / "cfsv2-e3.png"
+        )
         render_probability(
             month_values,
             data_dir / "rendered" / relative_path,
@@ -215,6 +260,7 @@ def _refresh_probability(data_dir: Path) -> list[MapArtifact]:
                 source_id="cfsv2-e3",
                 variable=variable,
                 view=ForecastView.PROBABILITY,
+                issue_month=issue_month,
                 valid_month=valid_month,
                 path=relative_path.as_posix(),
                 run_id=run_id,

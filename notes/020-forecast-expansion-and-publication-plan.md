@@ -2,7 +2,54 @@
 
 ## Status
 
-Plan only. No data retrieval, map changes, new source adapter, or deployment is part of this note.
+Implementation is in progress. The checklist below is the source of truth: a
+checked item is implemented and verified; an unchecked item remains planned or
+requires source access, historical data, or deployment configuration.
+
+## Implementation checklist
+
+### Product foundation
+
+- [x] Render North American maps through 60°N, including Canadian provinces.
+- [x] Preserve forecast issue month in the catalog, map path, card, and URL;
+  restrict valid-period choices to the selected issue.
+- [x] Retain CFSv2 and SEAS5 raw responses, exact requests/URLs, checksums,
+  metadata manifests, normalized Zarr stores, and rendered artifacts locally.
+- [x] Refresh the current CFSv2 and 60°N SEAS5 products locally without
+  committing data or credentials.
+- [x] Explain mean anomaly, probability, member agreement, and climatology
+  separately in the Sources tab.
+
+### Source expansion and historical archive
+
+- [x] Add transparent source profiles for ECMWF ENS extended range and Met
+  Office GloSea6, including their access and climatology requirements.
+- [x] Review official historical/reforecast availability and define the
+  source-by-source archive and append approach below.
+- [x] Implement durable archive cursors, download-size estimates, and atomic
+  complete-run markers for current and future backfill chunks.
+- [ ] Obtain and record the required access/terms for ECMWF extended range and
+  the selected GloSea6 delivery route.
+- [ ] Implement and test real-time plus historical adapters for both sources.
+- [ ] Backfill the approved historical scope using resumable chunks and append
+  each new source issue thereafter.
+
+### Derived products and publication
+
+- [x] Render an explicitly experimental equal-weight mean-anomaly composite
+  when CFSv2 and SEAS5 share an issue and valid month; write a source/weight
+  receipt beside each map.
+- [ ] Build verified, weighted anomaly composites from held-out hindcasts.
+- [ ] Add compatible probability and member-agreement composites; do not
+  substitute either for the other.
+- [x] Implement and verify a SEAS5 10 m member-mean wind overlay; label its
+  level and member treatment separately from the initially considered 850-hPa
+  cross-source layer.
+- [x] Prepare a deployable static site and add a manual Cloudflare Pages
+  publication workflow that consumes deployment secrets only at runtime; reject
+  stale or non-catalogued files from the public bundle before deployment.
+- [ ] Configure the Cloudflare project, protected secrets, preview/production
+  environments, R2 policy if required by asset volume, domain, and monitoring.
 
 ## Objective
 
@@ -34,6 +81,28 @@ if an explicit latest-available comparison mode is later added.
 
 For every source/run, retain the immutable provider response, request or URL, checksums, provider metadata, and a normalized per-run Zarr store. The Zarr store retains native grid coordinates plus issue, lead, valid time, member, variable, units, processing, and climatology identifiers. Derived fields and rendered PNGs stay separate. `data/` remains ignored by Git and no credentials or downloaded forecasts are published.
 
+### Historical archive and incremental append
+
+Historical data is required for source-specific skill checks and eventually for
+verified composite weights. Backfill only after the source-specific access and
+volume probe succeeds; then append each new operational issue without changing
+previous immutable runs. Store historical data under the same raw, normalized,
+and manifest contract as real-time data, but add `kind: reforecast` and the
+historical initialization date to each manifest.
+
+| Source | Confirmed historical dataset | Backfill plan | Incremental append |
+|---|---|---|---|
+| NOAA CFSv2 | The CFSv2 reforecast configuration covers 1982–2010. | First identify and test the current NOAA/NCEI bulk endpoint and a one-issue slice. Backfill the selected temperature, precipitation, and wind variables by initialization date and lead; resume from a manifest-backed `(issue, member, variable)` cursor. | Archive each new operational CFSv2 issue after its source files stabilize; keep it separate from the fixed reforecast archive. |
+| ECMWF SEAS5 / C3S seasonal | C3S documents common reforecasts for at least 1993–2016. The postprocessed anomaly product is real-time only. | Retrieve original or monthly-statistics reforecast fields plus matching model climate, then calculate anomalies and tercile thresholds locally. Process one initialization month at a time and validate member/lead coverage before advancing. | Retrieve the monthly real-time run and its matching reforecast context when the provider publishes it; preserve CDS request JSON and dataset metadata. |
+| ECMWF ENS extended range | ECMWF runs an approximately 20-year, 11-member reforecast context for extended-range calibration; access requires the appropriate service agreement. | After access is granted, request weekly 2 m temperature, precipitation, and optional 850-hPa wind in a small North American test window. Backfill by Monday/Thursday reference date in bounded batches, recording model cycle and reference-date window. | On each enabled forecast/reforecast cycle, append the new weekly run and the matching rolling reforecast window; never overwrite a prior model cycle. |
+| Met Office GloSea6 | GloSea6 documents 1993–2016 hindcasts; its documented setup has four monthly start dates, 24 years, and seven members per year/start date. | Confirm whether C3S S2S or the Met Office delivery is the authorized route, then backfill one start-date/month combination at a time with raw members and matching hindcasts. Keep model-version boundaries separate. | Append the provider's weekly lagged-ensemble product and any newly released hindcast/model-version material after validating terms, issue time, members, and variables. |
+
+For every backfill, the refresh command must first estimate file count and disk
+use, write a durable cursor before downloading, verify checksums and expected
+coordinates after normalization, and atomically mark a chunk complete only when
+its raw files, Zarr store, and manifest all exist. Failed or partial chunks must
+remain distinguishable from complete runs and be safe to resume.
+
 ### Map vocabulary and source explanations
 
 Every map and Sources profile must define these terms in plain language before showing a value:
@@ -62,9 +131,18 @@ Add these in this provisional priority order. This is a product-quality and cove
 
 For each adapter, complete a source-intake record before implementation: access and licence, update cadence, native grid, horizon, variables, member count, hindcast years, calibration status, climatology/tercile construction, data volume, and whether North American coverage is usable. Add it only after its data can support the three map definitions without misleading labels.
 
-## Optional wind overlay
+## Wind overlay
 
-Treat wind as a separately approved enhancement after the source archive and map semantics are reliable. Prototype 850-hPa vector wind, subject to actual availability in every selected source. Average zonal and meridional components across members, then draw a thinned arrow field; an arrow points toward the direction the air is moving. The legend must state level, valid period, member treatment, and that arrows show flow *toward*, not the meteorological direction *from*. Omit the layer for sources or leads without compatible wind data rather than inferring it.
+SEAS5 now renders an optional 10 m member-mean wind overlay alongside its
+anomaly maps. It averages the zonal and meridional anomaly components across
+the retained members and draws a thinned arrow field. An arrow points toward
+the direction the air is moving. The map caption states the 10 m level, valid
+period, member treatment, and direction convention.
+
+An 850-hPa cross-source layer remains a separate research decision. Add it only
+if every participating source provides a compatible level, initialization and
+valid-time treatment, and member coverage. Omit wind for sources or leads that
+cannot meet that contract rather than inferring it.
 
 ## Multi-source maps
 
@@ -113,8 +191,10 @@ The deployment design needs these stages:
    upload. Never store them in Git, browser-exposed Pages variables, or
    generated metadata.
 4. Make publication atomic: validate catalog schema, map availability,
-   provenance fields, and checksums; upload a versioned run prefix; then update
-   a small current-manifest pointer and trigger Pages.
+   provenance fields, and checksums; the local publication builder already
+   validates that its bundle contains exactly catalogued public files. Upload a
+   versioned run prefix, then update a small current-manifest pointer and
+   trigger Pages.
 5. Configure Pages previews for pull requests and production for `main`; bind a
    custom domain only after cache, rollback, availability, attribution/licensing,
    and monitoring checks pass.
@@ -127,7 +207,9 @@ The deployment design needs these stages:
 1. **Domain and archive foundation:** configurable 60°N map domain; full selected-run archive with disk estimates, manifests, checksums, fixtures, and no tracked data.
 2. **Interpretation contract:** structured source-profile schema plus on-map labels and Sources prose for all three views and climatologies; test that unavailable products cannot be labelled as probabilities.
 3. **Source expansion:** intake research, adapter, archive, and profile for ECMWF extended range, then GloSea6; add common-hindcast verification before publishing their provisional rank.
-4. **Optional wind decision:** prototype and visually review the 850-hPa layer; proceed only if the intended source set supports a comparable product.
+4. **Wind expansion:** retain the verified SEAS5 10 m overlay; prototype and
+   visually review a separate 850-hPa layer only if the intended source set
+   supports a comparable product.
 5. **Composite research:** compare past forecasts against observations, derive
    transparent source weights from periods held back for evaluation, and publish
    the three experimental composite maps with a receipt of sources, weights,
@@ -142,41 +224,43 @@ private, and each public artifact is reproducible from retained provenance.
 
 ## Todo
 
-Tick each item as the work lands, and link the notes file that records it.
+Tick each item as the work lands. Completed evidence is recorded in this
+[implementation checklist](#implementation-checklist) and the corresponding
+sections of this note.
 
 ### 1. Domain and archive foundation
 
 - [ ] Configurable rendering extent, defaulting to 15–60°N / 150–45°W
-- [ ] State, province, coastline, and explicit lat/lon extent on every map
-- [ ] Issue month/year selector, defaulting to the newest local issue
-- [ ] Valid-period selector limited to periods present for the source/variable
-- [ ] Issue and valid period carried in page title, map card, URL, and catalogue
+- [x] State, province, coastline, and explicit lat/lon extent on every map
+- [x] Issue month/year selector, defaulting to the newest local issue
+- [x] Valid-period selector limited to periods present for the source/variable
+- [x] Issue and valid period carried in page title, map card, URL, and catalogue
 - [ ] Full selected-run archive: all variables, leads, members, and climatology inputs
-- [ ] Retained provider response, request/URL, checksums, and provider metadata per run
+- [x] Retained provider response, request/URL, checksums, and provider metadata per run
 - [ ] Refresh command reports selected scope and disk use before large downloads
 - [ ] Test fixtures for the archive layout, with no forecast data tracked in Git
 
 ### 2. Interpretation contract
 
-- [ ] Structured source-profile schema covering climatology provenance
-- [ ] Mean anomaly labels state provider-published vs member-derived, units, reference
-- [ ] Probability labels state categories, thresholds, and calibration status
-- [ ] Member agreement labelled descriptively, with member count and threshold
+- [x] Structured source-profile schema covering climatology provenance
+- [x] Mean anomaly labels state provider-published vs member-derived, units, reference
+- [x] Probability labels state categories, thresholds, and calibration status
+- [x] Member agreement labelled descriptively, with member count and threshold
 - [ ] Test that a source without calibrated probabilities cannot be labelled as one
 
 ### 3. Source expansion
 
-- [ ] ECMWF ENS extended range: source-intake record
+- [x] ECMWF ENS extended range: source-intake record
 - [ ] ECMWF ENS extended range: adapter, archive, and profile
-- [ ] Met Office GloSea6: source-intake record
+- [x] Met Office GloSea6: source-intake record
 - [ ] Met Office GloSea6: adapter, archive, and profile
 - [ ] Common-hindcast verification over the domain before showing any source ranking
 
 ### 4. Optional wind overlay
 
 - [ ] Confirm 850-hPa vector wind availability across the intended source set
-- [ ] Prototype thinned member-mean arrow field with flow-toward legend
-- [ ] Decide to ship or drop the layer after visual review
+- [x] Prototype a thinned SEAS5 10 m member-mean arrow field with a flow-toward legend
+- [x] Ship the SEAS5 10 m layer after visual review; retain the 850-hPa decision separately
 
 ### 5. Composite research
 
@@ -185,7 +269,7 @@ Tick each item as the work lands, and link the notes file that records it.
 - [ ] Held-out hindcast verification table of past forecasts vs observations
 - [ ] Region/variable/month/lead-dependent source weights
 - [ ] Three composite products published with sources, weights, and exclusions
-- [ ] Equal-weight composite shown only as an explicitly experimental view
+- [x] Equal-weight composite shown only as an explicitly experimental view
 
 ### 6. Cloudflare release
 
