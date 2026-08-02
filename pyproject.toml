@@ -1,5 +1,5 @@
 [project]
-name = "earth-system-data"
+name = "climate-outlook"
 version = "0.1.0"
 description = "Data pipelines and weather models for seasonal and long-range forecasting."
 readme = "README.md"
@@ -29,10 +29,9 @@ dependencies = [
 ]
 
 [project.scripts]
-main = "earth_system_data.cli:main"
-weather-models = "earth_system_data.cli:main"
-refresh-forecasts = "earth_system_data.refresh:main"
-forecast-site = "earth_system_data.site:main"
+climate-outlook = "climate_outlook.cli:main"
+refresh-forecasts = "climate_outlook.refresh:main"
+forecast-site = "climate_outlook.site:main"
 
 [dependency-groups]
 dev = [
@@ -47,7 +46,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/earth_system_data"]
+packages = ["src/climate_outlook"]
 
 [tool.ruff]
 line-length = 100

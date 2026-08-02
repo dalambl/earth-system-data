@@ -4,8 +4,8 @@ import json
 from datetime import UTC, datetime
 from pathlib import Path
 
-from earth_system_data.models import ForecastCatalog, MapArtifact
-from earth_system_data.sources import source_profiles
+from climate_outlook.models import ForecastCatalog, MapArtifact
+from climate_outlook.sources import source_profiles
 
 
 def catalog_path(data_dir: Path) -> Path:

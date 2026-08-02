@@ -1,6 +1,6 @@
 # Project overview
 
-Earth System Data is an experimental application for ingesting NOAA, ECMWF,
+Climate Outlook is an experimental application for ingesting NOAA, ECMWF,
 and other numerical weather prediction products, aggregating forecasts to
 target regions, and producing signals for hydrology and energy-demand work.
 
@@ -15,6 +15,9 @@ Icechunk/Zarr weather stores.
 **2026-08-02** — The local site now also refreshes ECMWF SEAS5's latest CDS
 postprocessed 51-member anomaly product, rendering CONUS mean anomalies,
 member probabilities, and member-agreement maps through six monthly leads.
+
+**2026-08-02** — The repository, package, and local application are named
+Climate Outlook (`climate-outlook` / `climate_outlook`).
 
 **2026-07-31** — The repository is a uv-managed Python 3.13 project with a
 geospatial and numerical-weather stack installed. GitHub Actions now runs
@@ -51,3 +54,4 @@ CONUS monthly maps, and serves the two-tab site.
 | [015](015-local-cfsv2-site.md) | Local CFSv2 site | Added live CFSv2 E3 anomaly and CPC native probability refreshes, Zarr normalization, static CONUS map rendering, source-aware unavailable states, and a localhost Forecasts/Sources site. |
 | [016](016-dynamical-org-technical-report.md) | dynamical.org technical report | Documents the public site's static Eleventy/Cloudflare architecture, its STAC/R2 metadata layer, AWS Icechunk/Zarr weather-data storage, and the separate Kubernetes reformatting pipeline. |
 | [017](017-seas5-local-site.md) | Local ECMWF SEAS5 maps | Added a CDS-backed CONUS SEAS5 adapter using postprocessed 51-member anomalies, with mean-anomaly, member-probability, and agreement maps. |
+| [018](018-climate-outlook-rename.md) | Climate Outlook rename | Renamed the repository, Python package, local application, and GitHub remote from Earth System Data to Climate Outlook. |

@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from earth_system_data.models import SourceProfile
+from climate_outlook.models import SourceProfile
 
 CFSV2_PROFILE = SourceProfile(
     id="cfsv2-e3",

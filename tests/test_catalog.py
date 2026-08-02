@@ -3,16 +3,16 @@ from datetime import UTC, datetime
 import numpy as np
 import xarray as xr
 
-from earth_system_data.catalog import load_catalog, write_catalog
-from earth_system_data.cfsv2 import _probability, _run_id
-from earth_system_data.models import ForecastVariable, ForecastView, MapArtifact
-from earth_system_data.seas5 import (
+from climate_outlook.catalog import load_catalog, write_catalog
+from climate_outlook.cfsv2 import _probability, _run_id
+from climate_outlook.models import ForecastVariable, ForecastView, MapArtifact
+from climate_outlook.seas5 import (
     _dominant_member_probability,
     _latest_initialization,
     _member_agreement,
     _member_anomalies,
 )
-from earth_system_data.site import build_site
+from climate_outlook.site import build_site
 
 
 def test_cfsv2_run_id_uses_latest_ensemble_window() -> None:

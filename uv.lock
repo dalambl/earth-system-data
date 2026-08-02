@@ -286,6 +286,75 @@ wheels = [
 ]
 
 [[package]]
+name = "climate-outlook"
+version = "0.1.0"
+source = { editable = "." }
+dependencies = [
+    { name = "cartopy" },
+    { name = "cdsapi" },
+    { name = "cfgrib" },
+    { name = "dask", extra = ["array"] },
+    { name = "eccodeslib" },
+    { name = "geopandas" },
+    { name = "httpx" },
+    { name = "matplotlib" },
+    { name = "metpy" },
+    { name = "netcdf4" },
+    { name = "numpy" },
+    { name = "pandas" },
+    { name = "pydantic" },
+    { name = "pydantic-settings" },
+    { name = "pyproj" },
+    { name = "rasterio" },
+    { name = "regionmask" },
+    { name = "rioxarray" },
+    { name = "shapely" },
+    { name = "xarray" },
+    { name = "zarr" },
+]
+
+[package.dev-dependencies]
+dev = [
+    { name = "pytest" },
+    { name = "pytest-asyncio" },
+    { name = "ruff" },
+    { name = "ty" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "cartopy", specifier = ">=0.25.0" },
+    { name = "cdsapi", specifier = ">=0.7.7" },
+    { name = "cfgrib", specifier = ">=0.9.15.1" },
+    { name = "dask", extras = ["array"], specifier = ">=2026.7.1" },
+    { name = "eccodeslib", specifier = ">=2.48.0.26" },
+    { name = "geopandas", specifier = ">=1.1.4" },
+    { name = "httpx", specifier = ">=0.28.1" },
+    { name = "matplotlib", specifier = ">=3.11.1" },
+    { name = "metpy", specifier = ">=1.7.1" },
+    { name = "netcdf4", specifier = ">=1.7.4" },
+    { name = "numpy", specifier = ">=2.2.0" },
+    { name = "pandas", specifier = ">=2.2.0" },
+    { name = "pydantic", specifier = ">=2.10.0" },
+    { name = "pydantic-settings", specifier = ">=2.7.0" },
+    { name = "pyproj", specifier = ">=3.7.2" },
+    { name = "rasterio", specifier = ">=1.5.0" },
+    { name = "regionmask", specifier = ">=0.13.0" },
+    { name = "rioxarray", specifier = ">=0.23.0" },
+    { name = "shapely", specifier = ">=2.1.2" },
+    { name = "xarray", specifier = ">=2025.1.0" },
+    { name = "zarr", specifier = ">=3.3.0" },
+]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "pytest", specifier = ">=8.3.0" },
+    { name = "pytest-asyncio", specifier = ">=0.24.0" },
+    { name = "ruff", specifier = ">=0.9.0" },
+    { name = "ty", specifier = ">=0.0.1a1" },
+]
+
+[[package]]
 name = "cloudpickle"
 version = "3.1.2"
 source = { registry = "https://pypi.org/simple" }
@@ -400,75 +469,6 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/25/71/80cc718ff6d7abfbabacb1f57aaa42e9c1552bfdd01e64ddd704e4a03638/donfig-0.8.1.post1.tar.gz", hash = "sha256:3bef3413a4c1c601b585e8d297256d0c1470ea012afa6e8461dc28bfb7c23f52", size = 19506, upload-time = "2024-05-23T14:14:31.513Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/0c/d5/c5db1ea3394c6e1732fb3286b3bd878b59507a8f77d32a2cebda7d7b7cd4/donfig-0.8.1.post1-py3-none-any.whl", hash = "sha256:2a3175ce74a06109ff9307d90a230f81215cbac9a751f4d1c6194644b8204f9d", size = 21592, upload-time = "2024-05-23T14:13:55.283Z" },
-]
-
-[[package]]
-name = "earth-system-data"
-version = "0.1.0"
-source = { editable = "." }
-dependencies = [
-    { name = "cartopy" },
-    { name = "cdsapi" },
-    { name = "cfgrib" },
-    { name = "dask", extra = ["array"] },
-    { name = "eccodeslib" },
-    { name = "geopandas" },
-    { name = "httpx" },
-    { name = "matplotlib" },
-    { name = "metpy" },
-    { name = "netcdf4" },
-    { name = "numpy" },
-    { name = "pandas" },
-    { name = "pydantic" },
-    { name = "pydantic-settings" },
-    { name = "pyproj" },
-    { name = "rasterio" },
-    { name = "regionmask" },
-    { name = "rioxarray" },
-    { name = "shapely" },
-    { name = "xarray" },
-    { name = "zarr" },
-]
-
-[package.dev-dependencies]
-dev = [
-    { name = "pytest" },
-    { name = "pytest-asyncio" },
-    { name = "ruff" },
-    { name = "ty" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "cartopy", specifier = ">=0.25.0" },
-    { name = "cdsapi", specifier = ">=0.7.7" },
-    { name = "cfgrib", specifier = ">=0.9.15.1" },
-    { name = "dask", extras = ["array"], specifier = ">=2026.7.1" },
-    { name = "eccodeslib", specifier = ">=2.48.0.26" },
-    { name = "geopandas", specifier = ">=1.1.4" },
-    { name = "httpx", specifier = ">=0.28.1" },
-    { name = "matplotlib", specifier = ">=3.11.1" },
-    { name = "metpy", specifier = ">=1.7.1" },
-    { name = "netcdf4", specifier = ">=1.7.4" },
-    { name = "numpy", specifier = ">=2.2.0" },
-    { name = "pandas", specifier = ">=2.2.0" },
-    { name = "pydantic", specifier = ">=2.10.0" },
-    { name = "pydantic-settings", specifier = ">=2.7.0" },
-    { name = "pyproj", specifier = ">=3.7.2" },
-    { name = "rasterio", specifier = ">=1.5.0" },
-    { name = "regionmask", specifier = ">=0.13.0" },
-    { name = "rioxarray", specifier = ">=0.23.0" },
-    { name = "shapely", specifier = ">=2.1.2" },
-    { name = "xarray", specifier = ">=2025.1.0" },
-    { name = "zarr", specifier = ">=3.3.0" },
-]
-
-[package.metadata.requires-dev]
-dev = [
-    { name = "pytest", specifier = ">=8.3.0" },
-    { name = "pytest-asyncio", specifier = ">=0.24.0" },
-    { name = "ruff", specifier = ">=0.9.0" },
-    { name = "ty", specifier = ">=0.0.1a1" },
 ]
 
 [[package]]

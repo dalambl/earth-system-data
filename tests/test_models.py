@@ -3,7 +3,7 @@ from datetime import UTC, datetime
 import pytest
 from pydantic import ValidationError
 
-from earth_system_data.models import ForecastRun
+from climate_outlook.models import ForecastRun
 
 
 def test_forecast_run_accepts_model_metadata() -> None:

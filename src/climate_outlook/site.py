@@ -6,7 +6,7 @@ from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from earth_system_data.catalog import catalog_path, write_catalog
+from climate_outlook.catalog import catalog_path, write_catalog
 
 
 def build_site(data_dir: Path) -> Path:
