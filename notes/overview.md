@@ -15,6 +15,12 @@ two-column forecast maps. Historical backfills, new-source adapters, verified co
 weights, compatible probability/agreement composites, optional cross-source
 850-hPa wind, and deployment configuration remain open.
 
+**2026-08-02** — The Cloudflare hosting and data-delivery plan recommends a
+static public product: Pages serves the application and release catalogue while
+R2 serves immutable, versioned rendered maps and small approved metadata. Raw
+forecast data and Zarr stores remain private. It defines the release contract,
+cache/rollback rules, access separation, and staged delivery work.
+
 **2026-08-02** — Technical reconnaissance of the related
 [dynamical.org](https://dynamical.org) platform has been recorded in
 `016-dynamical-org-technical-report.md`. Its public site is a Cloudflare Pages
@@ -52,6 +58,10 @@ CONUS monthly maps, and serves the two-tab site.
 - Implement the staged forecast-expansion and Cloudflare-publication plan in
   [020](020-forecast-expansion-and-publication-plan.md), beginning with the
   configurable 60°N rendering extent and selected-run local archive.
+- Collaboratively resolve the public retention, domain, R2 rollout, regional
+  summary, and provenance-disclosure choices in
+  [021](021-cloudflare-hosting-and-data-delivery-plan.md) before configuring
+  Cloudflare resources.
 
 ## Notes index
 
@@ -69,3 +79,4 @@ CONUS monthly maps, and serves the two-tab site.
 | [018](018-climate-outlook-rename.md) | Climate Outlook rename | Renamed the repository, Python package, local application, and GitHub remote from Earth System Data to Climate Outlook. |
 | [019](019-public-readme.md) | Public README | Reframed the README around the local forecast viewer, supported products, map interpretation, setup, and current scope. |
 | [020](020-forecast-expansion-and-publication-plan.md) | Forecast expansion and publication plan | Living delivery checklist for the 60°N issue-aware archive, source semantics and climatologies, readable source/map layout, new-source intake, verified SEAS5 10 m wind maps, provenance-rich composites, and Cloudflare Pages/R2 publication. |
+| [021](021-cloudflare-hosting-and-data-delivery-plan.md) | Cloudflare hosting and data delivery | Recommends Pages for the static viewer and R2 for immutable public map releases, while keeping raw data private; defines release, cache, security, deployment, rollback, and data-product decisions. |
