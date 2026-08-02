@@ -19,7 +19,7 @@ from climate_outlook.render import (
 
 DATASET = "seasonal-postprocessed-single-levels"
 SOURCE_ID = "ecmwf-seas5"
-AREA = [51, -126, 23, -65]
+AREA = [60, -150, 15, -45]
 VARIABLES = {
     ForecastVariable.TEMPERATURE: "t2a",
     ForecastVariable.PRECIPITATION: "tpara",
