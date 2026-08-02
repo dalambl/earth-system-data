@@ -1,4 +1,4 @@
-from datetime import UTC
+from datetime import UTC, datetime
 
 import numpy as np
 import xarray as xr
@@ -6,6 +6,12 @@ import xarray as xr
 from earth_system_data.catalog import load_catalog, write_catalog
 from earth_system_data.cfsv2 import _probability, _run_id
 from earth_system_data.models import ForecastVariable, ForecastView, MapArtifact
+from earth_system_data.seas5 import (
+    _dominant_member_probability,
+    _latest_initialization,
+    _member_agreement,
+    _member_anomalies,
+)
 from earth_system_data.site import build_site
 
 
@@ -39,6 +45,46 @@ def test_probability_uses_the_most_likely_cpc_category(tmp_path) -> None:
     assert probability.values.tolist() == [[[70.0, -80.0, 0.0]]]
     assert initialization == "20260731"
     assert climatology == "19912020"
+
+
+def test_seas5_member_anomalies_use_cds_model_climate_and_units(tmp_path) -> None:
+    dataset = xr.Dataset(
+        {
+            "t2a": (
+                ("number", "forecast_reference_time", "forecastMonth", "latitude", "longitude"),
+                np.array([[[[[1.0]]]], [[[[3.0]]]]]),
+            ),
+            "tpara": (
+                ("number", "forecast_reference_time", "forecastMonth", "latitude", "longitude"),
+                np.array([[[[[1e-6]]]], [[[[2e-6]]]]]),
+            ),
+        },
+        coords={
+            "number": [0, 1],
+            "forecast_reference_time": ["2026-07-01"],
+            "forecastMonth": [1],
+            "latitude": [40],
+            "longitude": [-100],
+        },
+    )
+    path = tmp_path / "members.nc"
+    dataset.to_netcdf(path)
+
+    members, initialization = _member_anomalies(path)
+
+    temperature = members[ForecastVariable.TEMPERATURE]
+    precipitation = members[ForecastVariable.PRECIPITATION]
+    assert initialization == "2026-07-01"
+    assert temperature.valid_month.dt.strftime("%Y-%m").item() == "2026-08"
+    assert temperature.values.tolist() == [[[[1.0]]], [[[3.0]]]]
+    np.testing.assert_allclose(precipitation.values, [[[[86.4]]], [[[172.8]]]])
+    assert _dominant_member_probability(temperature).values.item() == 100
+    assert _member_agreement(temperature).values.item() == 100
+
+
+def test_seas5_uses_previous_month_before_the_sixth_release_day() -> None:
+    assert _latest_initialization(datetime(2026, 8, 2, tzinfo=UTC)).strftime("%Y-%m") == "2026-07"
+    assert _latest_initialization(datetime(2026, 8, 6, tzinfo=UTC)).strftime("%Y-%m") == "2026-08"
 
 
 def test_catalog_persists_map_artifacts_and_source_profiles(tmp_path) -> None:

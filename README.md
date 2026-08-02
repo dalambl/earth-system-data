@@ -51,8 +51,9 @@ Open the localhost URL printed by `forecast-site`. It automatically chooses an
 available port; use `uv run forecast-site --port 8765` to choose one yourself.
 The refresh downloads the latest CPC CFSv2 E3 monthly anomaly fields into
 Git-ignored `data/`, writes a per-run Zarr store, and creates static CONUS maps.
-The ECMWF SEAS5 source profile is visible in the site; its live refresh will use
-the CDS API after local credentials are added.
+With local CDS credentials in `~/.cdsapirc`, the same refresh also retrieves the
+latest ECMWF SEAS5 postprocessed member anomalies. It renders anomaly maps plus
+member probabilities and agreement relative to ECMWF's native model climate.
 
 ## Installed data stack
 

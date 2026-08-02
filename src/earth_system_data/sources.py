@@ -37,25 +37,29 @@ SEAS5_PROFILE = SourceProfile(
     name="ECMWF SEAS5",
     provider="ECMWF / Copernicus Climate Data Store",
     description=(
-        "SEAS5 is ECMWF's coupled global seasonal ensemble system. This catalog will use "
-        "the latest CDS monthly initialization and compare members with the matching "
-        "seasonal model climate."
+        "SEAS5 is ECMWF's coupled global seasonal ensemble system. This catalog uses "
+        "the latest CDS monthly initialization and its postprocessed, model-climate-relative "
+        "anomalies."
     ),
-    source_url="https://cds.climate.copernicus.eu/datasets/seasonal-original-single-levels",
+    source_url="https://cds.climate.copernicus.eu/datasets/seasonal-postprocessed-single-levels",
     documentation_url="https://confluence.ecmwf.int/display/FUG/Section%2B8.3%2BSeasonal%2BOutput",
     native_resolution="Approximately 36 km",
     delivery_resolution="1° regular CDS grid for the initial local product",
     cadence="Monthly",
-    horizon="Seven months; 13 months for quarterly extended runs",
+    horizon="Six monthly leads in the current CDS postprocessed product",
     ensemble="51 members through month 7; 15 members for quarterly extension",
-    aggregation="Monthly mean per member, then arithmetic ensemble mean",
+    aggregation="Monthly member anomalies, then arithmetic ensemble mean",
     climatology="Lead- and location-matched SEAS5 seasonal model climate",
-    available_variables=[],
-    status="Waiting for local CDS API credentials",
+    available_variables=[
+        "2 m temperature anomaly",
+        "precipitation-rate anomaly",
+        "member probability and agreement above versus below model climatology",
+    ],
+    status="Ready for local refresh with CDS API credentials",
     member_treatment=(
-        "When reforecast tercile thresholds are available, maps show member fractions below, "
-        "near, and above the SEAS5 model climate. Otherwise, the catalog shows signed member "
-        "agreement above versus below climatology and labels it uncalibrated."
+        "Maps use the 51 member monthly anomalies supplied by CDS. Probability is the fraction "
+        "of members above or below the provider-native model climate, not a calibrated tercile "
+        "forecast. Agreement is the signed difference between those fractions."
     ),
 )
 

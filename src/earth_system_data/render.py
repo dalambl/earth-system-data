@@ -89,6 +89,20 @@ PROBABILITY_STYLE = RenderStyle(
     ],
 )
 
+MEMBER_PROBABILITY_STYLE = RenderStyle(
+    title="Member probability above or below model climatology",
+    unit="%",
+    bounds=PROBABILITY_STYLE.bounds,
+    colors=PROBABILITY_STYLE.colors,
+)
+
+AGREEMENT_STYLE = RenderStyle(
+    title="Signed member agreement relative to model climatology",
+    unit="percentage points",
+    bounds=PROBABILITY_STYLE.bounds,
+    colors=PROBABILITY_STYLE.colors,
+)
+
 
 def render_anomaly(
     values: xr.DataArray,
@@ -101,6 +115,14 @@ def render_anomaly(
 
 def render_probability(values: xr.DataArray, output: Path, metadata: RenderMetadata) -> None:
     render_map(values, PROBABILITY_STYLE, output, metadata)
+
+
+def render_member_probability(values: xr.DataArray, output: Path, metadata: RenderMetadata) -> None:
+    render_map(values, MEMBER_PROBABILITY_STYLE, output, metadata)
+
+
+def render_agreement(values: xr.DataArray, output: Path, metadata: RenderMetadata) -> None:
+    render_map(values, AGREEMENT_STYLE, output, metadata)
 
 
 def render_map(
