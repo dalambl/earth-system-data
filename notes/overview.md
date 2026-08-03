@@ -27,6 +27,11 @@ ECMWF needs the appropriate real-time and, for backfill, archive service
 agreements. GloSea6 should use CDS only after its current member/hindcast
 coverage is confirmed; otherwise it needs an authorized Met Office delivery.
 
+**2026-08-02** — The UK Met Office C3S monthly-member archive has a verified
+resumable downloader and Zarr normalization path. Its January 2020 sample is
+complete; the January 2020–July 2026 backfill is pending/running separately and
+does not yet enable GloSea forecast maps.
+
 **2026-08-02** — Technical reconnaissance of the related
 [dynamical.org](https://dynamical.org) platform has been recorded in
 `016-dynamical-org-technical-report.md`. Its public site is a Cloudflare Pages
@@ -86,4 +91,4 @@ CONUS monthly maps, and serves the two-tab site.
 | [019](019-public-readme.md) | Public README | Reframed the README around the local forecast viewer, supported products, map interpretation, setup, and current scope. |
 | [020](020-forecast-expansion-and-publication-plan.md) | Forecast expansion and publication plan | Living delivery checklist for the 60°N issue-aware archive, source semantics and climatologies, readable source/map layout, new-source intake, verified SEAS5 10 m wind maps, provenance-rich composites, and Cloudflare Pages/R2 publication. |
 | [021](021-cloudflare-hosting-and-data-delivery-plan.md) | Cloudflare hosting and data delivery | Recommends Pages for the static viewer and R2 for immutable public map releases, while keeping raw data private; defines release, cache, security, deployment, rollback, and data-product decisions. |
-| [022](022-ecmwf-ens-and-glosea6-source-setup.md) | ECMWF ENS and GloSea6 setup | Records the access agreements, requested fields, delivery-route decision, verification gate, and credential boundary required before adding either source. |
+| [022](022-ecmwf-ens-and-glosea6-source-setup.md) | ECMWF ENS and GloSea6 setup | Records the access agreements, requested fields, delivery-route decision, verification gate, credential boundary, and verified resumable C3S monthly-member/Zarr archive path. |

@@ -33,6 +33,7 @@ climate-outlook = "climate_outlook.cli:main"
 refresh-forecasts = "climate_outlook.refresh:main"
 forecast-site = "climate_outlook.site:main"
 prepare-public-site = "climate_outlook.publish:main"
+archive-glosea-history = "climate_outlook.glosea:main"
 
 [dependency-groups]
 dev = [

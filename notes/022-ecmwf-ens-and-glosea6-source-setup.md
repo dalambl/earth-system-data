@@ -65,3 +65,21 @@ missing values, units, anomaly/climatology semantics, and probability
 definitions against the existing CFSv2 and SEAS5 products. Only then add the
 real-time adapter, retain the raw response and manifest, and begin the
 resumable historical backfill.
+
+## C3S historical archive implementation
+
+The CDS route was verified with the January 2020 UK Met Office monthly-member
+sample. Its raw NetCDF response is 18.4 MB for the 15–60°N / 150–45°W domain
+and is retained with its exact CDS request, manifest, checksum, and a normalized
+Zarr store. The archive command covers January 2020 through the latest released
+month, selects the documented UK Met Office `system` value for each nominal
+start month, and writes an atomic complete-run marker only after both raw and
+Zarr artefacts exist.
+
+For the 2026-08-02 archive run, the scope is 79 monthly runs through July 2026.
+After the one completed sample, the measured raw-download estimate for the 78
+remaining runs is 1.44 GB; normalized Zarr storage is additional. The command
+is `uv run archive-glosea-history`; it resumes after interruption and skips only
+verified-complete months. This archive contains monthly source fields, not
+derived maps or probabilities. Rendering and climatology/threshold derivation
+remain separate implementation work.
