@@ -42,6 +42,8 @@ requires source access, historical data, or deployment configuration.
 - [x] Add C3S postprocessed seasonal adapters for Météo-France System 9 and DWD
   GCFS System 22, retaining member-resolved current runs and rendering their
   provider-native anomaly views.
+- [x] Archive January 2026 onward monthly member forecasts for the active C3S
+  seasonal sources as resumable, source-specific Zarr runs.
 
 ### Derived products and publication
 
