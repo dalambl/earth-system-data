@@ -117,7 +117,7 @@ const renderForecasts = (catalog) => {
     <section class="intro">
       <p class="eyebrow">Latest local refresh: ${new Date(catalog.generated_at).toLocaleString()}</p>
       <h1>${regionName} ${title.toLowerCase()} forecasts</h1>
-      <p>Compare every locally available source for one issue time and valid period.</p>
+      <p>Compare climate forecasts for one issue time and valid period.</p>
     </section>
     <nav class="subnav" aria-label="Forecast variable">
       <div class="control-label"><strong>Variable</strong><span>Choose the quantity being forecast: 2 m air temperature or precipitation rate.</span></div>
@@ -125,7 +125,7 @@ const renderForecasts = (catalog) => {
       <a class="${variable === "precipitation" ? "selected" : ""}" href="${forecastLink({ variable: "precipitation", issue, view })}">Precipitation</a>
     </nav>
     <nav class="subnav months" aria-label="Forecast issue month">
-      <div class="control-label"><strong>Issue month</strong><span>Select the forecast release year and month. The forecast release month is not the month being forecast; archived mean forecasts are rendered directly from retained Xarray/Zarr member fields.</span></div>
+      <div class="control-label"><strong>Issue month</strong><span>Select the forecast release year and month.</span></div>
       <select aria-label="Issue year and month" onchange="location.href=this.value">${issueMonths.map((item) => `<option value="${forecastLink({ variable, issue: item, view })}" ${item === issue ? "selected" : ""}>${item}</option>`).join("")}</select>
       ${issueLinks || "No locally refreshed issues yet."}
     </nav>

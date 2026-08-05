@@ -105,7 +105,7 @@ When your task is complete:
 
 ## Answering style
 
-Lead with the answer. Include only the detail needed to understand or act on it — skip the derivation, the alternatives considered, and the recap of what was asked. Offer to expand if more context would help.
+Before you start answering my question or creating a plan, ask me questions to clarify anything that is not clear to you. Then lead with the answer. Include only the detail needed to understand or act on it — skip the derivation, the alternatives considered, and the recap of what was asked. Offer to expand if more context would help.
 
 This applies to chat replies, not to notes files (see "Structured Notes"), which should stay complete enough to reconstruct an experiment.
 

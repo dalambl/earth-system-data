@@ -21,6 +21,6 @@ def test_dashboard_explains_forecast_controls() -> None:
     styles = (Path(__file__).parents[1] / "src/climate_outlook/static/style.css").read_text()
 
     assert "Choose the quantity being forecast" in dashboard
-    assert "The forecast release month" in dashboard
+    assert "Select the forecast release year and month." in dashboard
     assert "The calendar month the forecast describes" in dashboard
     assert ".subnav > a, .subnav > span" in styles
