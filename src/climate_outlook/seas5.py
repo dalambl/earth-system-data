@@ -271,10 +271,12 @@ def _artifacts_for_variable(
     return artifacts
 
 
-def refresh(
-    data_dir: Path, source: SeasonalSource = SEAS5_SOURCE, region: Region = NORTH_AMERICA
+def refresh_initialization(
+    data_dir: Path,
+    initialization: datetime,
+    source: SeasonalSource = SEAS5_SOURCE,
+    region: Region = NORTH_AMERICA,
 ) -> list[MapArtifact]:
-    initialization = _latest_initialization()
     run_dir = _raw_run_dir(data_dir, initialization, source, region)
     variables, initialization_text = _member_anomalies(run_dir / "anomaly-members.nc")
     wind_members = _wind_members(run_dir / "anomaly-members.nc")
@@ -319,3 +321,9 @@ def refresh(
             wind_members,
         )
     ]
+
+
+def refresh(
+    data_dir: Path, source: SeasonalSource = SEAS5_SOURCE, region: Region = NORTH_AMERICA
+) -> list[MapArtifact]:
+    return refresh_initialization(data_dir, _latest_initialization(), source, region)
