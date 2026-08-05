@@ -6,6 +6,11 @@ target regions, and producing signals for hydrology and energy-demand work.
 
 ## Current status
 
+**2026-08-05** — The local forecast viewer has a clean, editorial design
+system: restrained navigation, readable grouped controls, bordered map/source
+cards, and responsive one-column mobile layouts. Browser checks now cover the
+North America, Europe, and source views.
+
 **2026-08-05** — The Cloudflare hosting plan now fixes the first public product
 as rendered maps and catalogue metadata only, leaves the domain as a placeholder,
 and selects a private R2 archive that retains raw provider files and normalized
@@ -137,3 +142,4 @@ CONUS monthly maps, and serves the two-tab site.
 | [026](026-europe-forecast-dashboard.md) | Europe forecast dashboard | Added a Europe tab, region-scoped forecast artifacts and CDS retrievals, and validated the full western/eastern Europe map layout. |
 | [027](027-archive-dashboard.md) | Archive dashboard | Added issue-month selection and direct rendering of retained C3S Zarr member fields as absolute mean forecasts. |
 | [028](028-historical-anomaly-archive.md) | Historical anomaly archive | Added a resumable C3S postprocessed anomaly-member archive for historical anomaly, probability, agreement, and wind dashboard maps. |
+| [029](029-website-design-refresh.md) | Website design refresh | Applied a clean editorial visual system to the local dashboard and verified desktop and mobile forecast/source views in a browser. |
