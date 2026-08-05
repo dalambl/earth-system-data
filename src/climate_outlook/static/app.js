@@ -63,7 +63,10 @@ const renderForecasts = (catalog) => {
     ).size;
     return sourceCount(right) - sourceCount(left) || right.localeCompare(left);
   })[0];
-  const issue = params.get("issue") || (region === "europe" ? europeIssue : issueMonths[0]);
+  const issuesForView = issueMonths.filter((item) => variableArtifacts.some(
+    (artifact) => artifact.issue_month === item && artifact.view === view,
+  ));
+  const issue = params.get("issue") || issuesForView[0] || (region === "europe" ? europeIssue : issueMonths[0]);
   const issueArtifacts = variableArtifacts.filter((artifact) => artifact.issue_month === issue);
   const viewMonths = [...new Set(
     issueArtifacts
@@ -77,13 +80,19 @@ const renderForecasts = (catalog) => {
   const title = variable === "temperature" ? "Temperature" : "Precipitation";
   const issueLinks = issueMonths.map((item) => `<a class="${item === issue ? "selected" : ""}" href="${forecastLink({ variable, issue: item, view })}">${item}</a>`).join("");
   const pageLinks = viewMonths.map((item) => `<a class="${item === month ? "selected" : ""}" href="${forecastLink({ variable, issue, month: item, view })}">${item}</a>`).join("");
-  const viewLinks = ["anomaly", "probability", "agreement", "wind"].map((item) => {
-    const label = item === "anomaly" ? "Mean anomaly" : item === "probability" ? "Probability" : item === "agreement" ? "Member agreement" : "Mean anomaly + wind";
-    const targetMonths = issueArtifacts
+  const viewLinks = ["forecast", "anomaly", "probability", "agreement", "wind"].map((item) => {
+    const label = item === "forecast" ? "Mean forecast" : item === "anomaly" ? "Mean anomaly" : item === "probability" ? "Probability" : item === "agreement" ? "Member agreement" : "Mean anomaly + wind";
+    const targetIssue = issueArtifacts.some((artifact) => artifact.view === item)
+      ? issue
+      : issueMonths.find((candidate) => variableArtifacts.some(
+        (artifact) => artifact.issue_month === candidate && artifact.view === item,
+      )) || issue;
+    const targetMonths = variableArtifacts
+      .filter((artifact) => artifact.issue_month === targetIssue)
       .filter((artifact) => artifact.view === item)
       .map((artifact) => artifact.valid_month);
     const targetMonth = targetMonths.includes(month) ? month : targetMonths.sort()[0] || month;
-    return `<a class="${item === view ? "selected" : ""}" href="${forecastLink({ variable, issue, month: targetMonth, view: item })}">${label}</a>`;
+    return `<a class="${item === view ? "selected" : ""}" href="${forecastLink({ variable, issue: targetIssue, month: targetMonth, view: item })}">${label}</a>`;
   }).join("");
   const artifactBySource = new Map(artifacts.map((artifact) => [artifact.source_id, artifact]));
   const cards = catalog.sources.map((source) => {
@@ -116,7 +125,8 @@ const renderForecasts = (catalog) => {
       <a class="${variable === "precipitation" ? "selected" : ""}" href="${forecastLink({ variable: "precipitation", issue, view })}">Precipitation</a>
     </nav>
     <nav class="subnav months" aria-label="Forecast issue month">
-      <div class="control-label"><strong>Issue month</strong><span>The forecast release month, based on the latest initialization in each product. It is not the month being forecast.</span></div>
+      <div class="control-label"><strong>Issue month</strong><span>Select the forecast release year and month. The forecast release month is not the month being forecast; archived mean forecasts are rendered directly from retained Xarray/Zarr member fields.</span></div>
+      <select aria-label="Issue year and month" onchange="location.href=this.value">${issueMonths.map((item) => `<option value="${forecastLink({ variable, issue: item, view })}" ${item === issue ? "selected" : ""}>${item}</option>`).join("")}</select>
       ${issueLinks || "No locally refreshed issues yet."}
     </nav>
     <nav class="subnav months" aria-label="Valid month">

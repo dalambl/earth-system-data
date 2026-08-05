@@ -22,10 +22,12 @@ def load_catalog(data_dir: Path) -> ForecastCatalog:
 
 
 def write_catalog(data_dir: Path, artifacts: list[MapArtifact]) -> ForecastCatalog:
+    existing = load_catalog(data_dir).artifacts
+    by_path = {artifact.path: artifact for artifact in [*existing, *artifacts]}
     catalog = ForecastCatalog(
         generated_at=datetime.now(UTC),
         sources=source_profiles(),
-        artifacts=artifacts,
+        artifacts=list(by_path.values()),
     )
     path = catalog_path(data_dir)
     path.parent.mkdir(parents=True, exist_ok=True)

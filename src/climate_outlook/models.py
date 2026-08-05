@@ -21,6 +21,7 @@ class ForecastVariable(StrEnum):
 
 
 class ForecastView(StrEnum):
+    FORECAST = "forecast"
     ANOMALY = "anomaly"
     PROBABILITY = "probability"
     AGREEMENT = "agreement"

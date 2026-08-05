@@ -82,6 +82,47 @@ STYLES = {
     ),
 }
 
+FORECAST_STYLES = {
+    ForecastVariable.TEMPERATURE: RenderStyle(
+        title="2 m temperature forecast",
+        unit="°C",
+        bounds=[-30, -20, -10, 0, 10, 15, 20, 25, 30, 35, 40],
+        colors=[
+            "#542788",
+            "#8073ac",
+            "#b2abd2",
+            "#d8daeb",
+            "#f7f7f7",
+            "#fee0b6",
+            "#fdb863",
+            "#e08214",
+            "#b35806",
+            "#7f3b08",
+            "#4d2100",
+            "#2b1200",
+        ],
+    ),
+    ForecastVariable.PRECIPITATION: RenderStyle(
+        title="Precipitation forecast",
+        unit="mm/day",
+        bounds=[0, 0.5, 1, 2, 3, 5, 8, 12, 16, 24, 32],
+        colors=[
+            "#f7fbff",
+            "#deebf7",
+            "#c6dbef",
+            "#9ecae1",
+            "#6baed6",
+            "#4292c6",
+            "#2171b5",
+            "#08519c",
+            "#08306b",
+            "#4a1486",
+            "#2a0a4a",
+            "#12031f",
+        ],
+    ),
+}
+
 PROBABILITY_STYLE = RenderStyle(
     title="Most likely category probability",
     unit="%",
@@ -124,6 +165,15 @@ def render_anomaly(
     wind: WindOverlay | None = None,
 ) -> None:
     render_map(values, STYLES[variable], output, metadata, wind)
+
+
+def render_forecast(
+    values: xr.DataArray,
+    variable: ForecastVariable,
+    output: Path,
+    metadata: RenderMetadata,
+) -> None:
+    render_map(values, FORECAST_STYLES[variable], output, metadata)
 
 
 def render_probability(values: xr.DataArray, output: Path, metadata: RenderMetadata) -> None:
@@ -190,10 +240,15 @@ def render_map(
     month = values.valid_month.dt.strftime("%B %Y").item()
     axis.set_title(f"{metadata.source_name} · {region.name} · {month}", fontsize=13, weight="bold")
     figure.colorbar(mesh, ax=axis, shrink=0.82, pad=0.03, extend="both", label=style.unit)
+    reference = (
+        "absolute forecast values"
+        if metadata.climatology.startswith("Not applicable")
+        else f"relative to {metadata.climatology}"
+    )
     caption = "\n".join(
         line
         for part in [
-            f"{style.title}; initialized {metadata.initialization}; relative to {metadata.climatology}",
+            f"{style.title}; initialized {metadata.initialization}; {reference}",
             wind.description if wind else None,
         ]
         if part

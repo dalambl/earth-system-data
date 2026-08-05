@@ -4,6 +4,7 @@ import argparse
 from pathlib import Path
 
 from climate_outlook.archive import ArchiveChunk, complete_chunk
+from climate_outlook.archive_dashboard import archive_artifacts
 from climate_outlook.catalog import write_catalog
 from climate_outlook.cfsv2 import refresh as refresh_cfsv2
 from climate_outlook.composite import build_mean_anomaly_composites
@@ -76,6 +77,7 @@ def main() -> None:
         for region in [NORTH_AMERICA, EUROPE]
         for artifact in _refresh_region(args.data_dir, region)
     ]
+    artifacts.extend(archive_artifacts(args.data_dir))
     _archive_realtime_runs(args.data_dir, artifacts)
     artifacts.extend(build_mean_anomaly_composites(args.data_dir, artifacts))
     catalog = write_catalog(args.data_dir, artifacts)
