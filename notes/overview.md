@@ -6,6 +6,11 @@ target regions, and producing signals for hydrology and energy-demand work.
 
 ## Current status
 
+**2026-08-05** — The Cloudflare hosting plan now fixes the first public product
+as rendered maps and catalogue metadata only, leaves the domain as a placeholder,
+and selects a private R2 archive that retains raw provider files and normalized
+Zarr stores indefinitely.
+
 **2026-08-05** — Historical C3S anomaly-member retrieval now complements the
 raw member archive, enabling archived mean-anomaly, probability, agreement,
 and wind maps with the provider-matched model climate.
@@ -124,7 +129,7 @@ CONUS monthly maps, and serves the two-tab site.
 | [018](018-climate-outlook-rename.md) | Climate Outlook rename | Renamed the repository, Python package, local application, and GitHub remote from Earth System Data to Climate Outlook. |
 | [019](019-public-readme.md) | Public README | Reframed the README around the local forecast viewer, supported products, map interpretation, setup, and current scope. |
 | [020](020-forecast-expansion-and-publication-plan.md) | Forecast expansion and publication plan | Living delivery checklist for the 60°N issue-aware archive, source semantics and climatologies, readable source/map layout, new-source intake, verified SEAS5 10 m wind maps, provenance-rich composites, and Cloudflare Pages/R2 publication. |
-| [021](021-cloudflare-hosting-and-data-delivery-plan.md) | Cloudflare hosting and data delivery | Recommends Pages for the static viewer and R2 for immutable public map releases, while keeping raw data private; defines release, cache, security, deployment, rollback, and data-product decisions. |
+| [021](021-cloudflare-hosting-and-data-delivery-plan.md) | Cloudflare hosting and data delivery | Defines a Pages/R2 static-map release architecture with placeholder domains and an indefinite private R2 archive for raw and normalized forecast inputs. |
 | [022](022-ecmwf-ens-and-glosea6-source-setup.md) | ECMWF ENS and GloSea6 setup | Records the access agreements, requested fields, delivery-route decision, verification gate, credential boundary, and verified resumable C3S monthly-member/Zarr archive path. |
 | [023](023-cfsv2-issue-indexing.md) | CFSv2 issue indexing | Indexes CFSv2 E3 products by their latest initialization and explains variable, issue month, and valid month in the forecast dashboard. |
 | [024](024-meteo-france-and-dwd-seasonal-forecasts.md) | Météo-France and DWD seasonal forecasts | Added C3S System 9 and System 22 current seasonal anomaly adapters, retaining source-specific requests and member-resolved map products. |
