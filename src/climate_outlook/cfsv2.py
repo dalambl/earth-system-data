@@ -34,11 +34,9 @@ def _run_id(initial_time: str) -> str:
 
 
 def _issue_month(initialization: str) -> str:
-    compact = re.search(r"(\d{4})(\d{2})\d{2}", initialization)
-    if compact:
-        return f"{compact.group(1)}-{compact.group(2)}"
-    run_id = _run_id(initialization)
-    return f"{run_id[10:14]}-{run_id[14:16]}"
+    dates = re.findall(r"\d{8}", initialization)
+    latest_initialization = dates[-1] if dates else _run_id(initialization).rsplit("-", 1)[-1]
+    return f"{latest_initialization[:4]}-{latest_initialization[4:6]}"
 
 
 def _download(url: str, output: Path) -> None:

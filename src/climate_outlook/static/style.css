@@ -36,7 +36,7 @@ h2 { margin: 0.2rem 0 0.8rem; }
 
 .eyebrow { color: #58706e; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.09em; margin: 0; text-transform: uppercase; }
 
-.subnav { display: flex; flex-wrap: wrap; gap: 0.45rem; margin: 2rem 0 0.75rem; }
+.subnav { align-items: center; display: flex; flex-wrap: wrap; gap: 0.45rem; margin: 2rem 0 0.75rem; }
 
 .subnav a, .subnav span { border: 1px solid #b7c4c0; border-radius: 999px; color: #284240; padding: 0.4rem 0.75rem; text-decoration: none; }
 
@@ -45,6 +45,12 @@ h2 { margin: 0.2rem 0 0.8rem; }
 .subnav .disabled { color: #83908d; }
 
 .months { margin-top: 0.75rem; }
+
+.control-label { display: flex; flex-basis: 100%; flex-direction: column; gap: 0.15rem; margin-bottom: 0.15rem; }
+
+.control-label strong { color: #284240; font-size: 0.9rem; }
+
+.control-label span { color: #58706e; font-size: 0.85rem; line-height: 1.35; max-width: 60rem; }
 
 .map-grid, .source-grid { display: grid; gap: 1.5rem; margin-top: 1.5rem; }
 
