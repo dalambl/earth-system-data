@@ -12,9 +12,10 @@ cards, and responsive one-column mobile layouts. Browser checks now cover the
 North America, Europe, and source views.
 
 **2026-08-05** — The Cloudflare hosting plan now fixes the first public product
-as rendered maps and catalogue metadata only, leaves the domain as a placeholder,
-and selects a private R2 archive that retains raw provider files and normalized
-Zarr stores indefinitely.
+as rendered maps and catalogue metadata only, selects
+`climateoutlook.lambl.net` for the app and
+`assets.climateoutlook.lambl.net` for public maps, and retains raw provider
+files and normalized Zarr stores indefinitely in a private R2 archive.
 
 **2026-08-05** — Historical C3S anomaly-member retrieval now complements the
 raw member archive, enabling archived mean-anomaly, probability, agreement,
