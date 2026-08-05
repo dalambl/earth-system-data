@@ -8,8 +8,9 @@ from pathlib import Path
 import httpx
 import xarray as xr
 
-from climate_outlook.models import ForecastVariable, ForecastView, MapArtifact
+from climate_outlook.models import ForecastRegion, ForecastVariable, ForecastView, MapArtifact
 from climate_outlook.provenance import write_run_manifest
+from climate_outlook.regions import NORTH_AMERICA, Region
 from climate_outlook.render import RenderMetadata, render_anomaly, render_probability
 
 CFSV2_URLS = {
@@ -125,7 +126,25 @@ def _probability(path: Path, variable: ForecastVariable) -> tuple[xr.DataArray, 
     return dominant, initial_time, climatology
 
 
-def _refresh_anomalies(data_dir: Path) -> list[MapArtifact]:
+def _map_path(
+    region: Region,
+    variable: ForecastVariable,
+    view: ForecastView,
+    issue_month: str,
+    valid_month: str,
+) -> Path:
+    return (
+        Path("maps")
+        / (Path() if region.id is ForecastRegion.NORTH_AMERICA else Path(region.id.value))
+        / variable.value
+        / view.value
+        / issue_month
+        / valid_month
+        / "cfsv2-e3.png"
+    )
+
+
+def _refresh_anomalies(data_dir: Path, region: Region) -> list[MapArtifact]:
     run_dir = _raw_run_dir(data_dir)
     temperature, initialization, climatology = _anomaly(
         run_dir / "glbT2mMon.nc", ForecastVariable.TEMPERATURE
@@ -161,13 +180,8 @@ def _refresh_anomalies(data_dir: Path) -> list[MapArtifact]:
         for month in values.valid_month:
             month_values = values.sel(valid_month=month)
             valid_month = month_values.valid_month.dt.strftime("%Y-%m").item()
-            relative_path = (
-                Path("maps")
-                / variable.value
-                / "anomaly"
-                / issue_month
-                / valid_month
-                / "cfsv2-e3.png"
+            relative_path = _map_path(
+                region, variable, ForecastView.ANOMALY, issue_month, valid_month
             )
             render_anomaly(
                 month_values,
@@ -177,11 +191,13 @@ def _refresh_anomalies(data_dir: Path) -> list[MapArtifact]:
                     source_name="NOAA CFSv2 E3",
                     initialization=initialization,
                     climatology=climatology,
+                    region=region.id,
                 ),
             )
             artifacts.append(
                 MapArtifact(
                     source_id="cfsv2-e3",
+                    region=region.id,
                     variable=variable,
                     view=ForecastView.ANOMALY,
                     issue_month=issue_month,
@@ -196,7 +212,7 @@ def _refresh_anomalies(data_dir: Path) -> list[MapArtifact]:
     return artifacts
 
 
-def _refresh_probability(data_dir: Path) -> list[MapArtifact]:
+def _refresh_probability(data_dir: Path, region: Region) -> list[MapArtifact]:
     run_dir = _probability_run_dir(data_dir)
     temperature, initialization, climatology = _probability(
         run_dir / "temperature-probability.nc", ForecastVariable.TEMPERATURE
@@ -236,13 +252,8 @@ def _refresh_probability(data_dir: Path) -> list[MapArtifact]:
     ]:
         month_values = values.isel(valid_month=0)
         valid_month = month_values.valid_month.dt.strftime("%Y-%m").item()
-        relative_path = (
-            Path("maps")
-            / variable.value
-            / "probability"
-            / issue_month
-            / valid_month
-            / "cfsv2-e3.png"
+        relative_path = _map_path(
+            region, variable, ForecastView.PROBABILITY, issue_month, valid_month
         )
         render_probability(
             month_values,
@@ -251,11 +262,13 @@ def _refresh_probability(data_dir: Path) -> list[MapArtifact]:
                 source_name="NOAA CFSv2",
                 initialization=initialization,
                 climatology=climatology,
+                region=region.id,
             ),
         )
         artifacts.append(
             MapArtifact(
                 source_id="cfsv2-e3",
+                region=region.id,
                 variable=variable,
                 view=ForecastView.PROBABILITY,
                 issue_month=issue_month,
@@ -273,5 +286,5 @@ def _refresh_probability(data_dir: Path) -> list[MapArtifact]:
     return artifacts
 
 
-def refresh(data_dir: Path) -> list[MapArtifact]:
-    return [*_refresh_anomalies(data_dir), *_refresh_probability(data_dir)]
+def refresh(data_dir: Path, region: Region = NORTH_AMERICA) -> list[MapArtifact]:
+    return [*_refresh_anomalies(data_dir, region), *_refresh_probability(data_dir, region)]

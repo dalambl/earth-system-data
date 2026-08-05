@@ -8,9 +8,10 @@ import xarray as xr
 from climate_outlook.catalog import load_catalog, write_catalog
 from climate_outlook.cfsv2 import _probability, _run_id
 from climate_outlook.composite import combine_mean_anomalies
-from climate_outlook.models import ForecastVariable, ForecastView, MapArtifact
+from climate_outlook.models import ForecastRegion, ForecastVariable, ForecastView, MapArtifact
 from climate_outlook.provenance import write_run_manifest
 from climate_outlook.publish import prepare_public_site, validate_public_site
+from climate_outlook.regions import EUROPE, region_for
 from climate_outlook.seas5 import (
     DWD_SOURCE,
     METEO_FRANCE_SOURCE,
@@ -117,6 +118,11 @@ def test_multisystem_runs_use_source_specific_ids() -> None:
 
     assert _seasonal_run_id(initialization, METEO_FRANCE_SOURCE) == "meteo-france-system9-202607"
     assert _seasonal_run_id(initialization, DWD_SOURCE) == "dwd-gcfs-system22-202607"
+    assert (
+        _seasonal_run_id(initialization, METEO_FRANCE_SOURCE, EUROPE)
+        == "meteo-france-system9-202607-europe"
+    )
+    assert region_for(ForecastRegion.EUROPE).cds_area == [72, -15, 30, 60]
 
 
 def test_catalog_persists_map_artifacts_and_source_profiles(tmp_path) -> None:
@@ -149,6 +155,7 @@ def test_catalog_persists_map_artifacts_and_source_profiles(tmp_path) -> None:
     assert all(source.agreement for source in catalog.sources)
     assert all(source.wind for source in catalog.sources)
     assert all(source.climatology_definition for source in catalog.sources)
+    assert catalog.artifacts[0].region is ForecastRegion.NORTH_AMERICA
     assert load_catalog(tmp_path).artifacts == [artifact]
 
 

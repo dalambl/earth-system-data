@@ -27,6 +27,11 @@ class ForecastView(StrEnum):
     WIND = "wind"
 
 
+class ForecastRegion(StrEnum):
+    NORTH_AMERICA = "north-america"
+    EUROPE = "europe"
+
+
 class SourceProfile(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -57,6 +62,7 @@ class MapArtifact(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     source_id: str = Field(min_length=1)
+    region: ForecastRegion = ForecastRegion.NORTH_AMERICA
     variable: ForecastVariable
     view: ForecastView
     issue_month: str = Field(pattern=r"^\d{4}-\d{2}$")

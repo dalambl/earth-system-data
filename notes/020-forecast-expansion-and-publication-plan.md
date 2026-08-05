@@ -62,13 +62,13 @@ requires source access, historical data, or deployment configuration.
 
 ## Objective
 
-Evolve the local CONUS forecast viewer into a provenance-first North American forecast catalogue, retain the complete inputs needed to reproduce its maps, make each map type intelligible, add two high-value forecast systems, and publish only generated public artefacts through Cloudflare.
+Evolve the local forecast viewer into a provenance-first North American and European forecast catalogue, retain the complete inputs needed to reproduce its maps, make each map type intelligible, add high-value forecast systems, and publish only generated public artefacts through Cloudflare.
 
 ## Product decisions
 
 ### Map domain
 
-Make the rendering extent configurable rather than encoding CONUS. The first expanded domain is North America from 15°N to 60°N and approximately 150°W to 45°W, so southern and central Canada are visible. Keep full native/global grids in local normalized storage; crop only while rendering. State and province boundaries, coastlines, and the latitude/longitude extent must make the selected domain explicit.
+Make the rendering extent configurable rather than encoding CONUS. North America spans 15–60°N and 150–45°W, so southern and central Canada are visible; Europe spans 30–72°N and 15°W–60°E, covering western and eastern Europe. Keep full native/global grids in local normalized storage; crop only while rendering. Borders, coastlines, and the latitude/longitude extent must make the selected domain explicit.
 
 ### Forecast issue and valid-period selection
 
@@ -239,7 +239,7 @@ sections of this note.
 
 ### 1. Domain and archive foundation
 
-- [ ] Configurable rendering extent, defaulting to 15–60°N / 150–45°W
+- [x] Configurable regional rendering extents for North America and Europe
 - [x] State, province, coastline, and explicit lat/lon extent on every map
 - [x] Issue month/year selector, defaulting to the newest local issue
 - [x] Valid-period selector limited to periods present for the source/variable

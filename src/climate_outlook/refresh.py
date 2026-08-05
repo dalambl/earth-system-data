@@ -7,7 +7,8 @@ from climate_outlook.archive import ArchiveChunk, complete_chunk
 from climate_outlook.catalog import write_catalog
 from climate_outlook.cfsv2 import refresh as refresh_cfsv2
 from climate_outlook.composite import build_mean_anomaly_composites
-from climate_outlook.models import MapArtifact
+from climate_outlook.models import ForecastRegion, MapArtifact
+from climate_outlook.regions import EUROPE, NORTH_AMERICA, Region
 from climate_outlook.seas5 import (
     DWD_SOURCE,
     METEO_FRANCE_SOURCE,
@@ -31,11 +32,11 @@ def _archive_realtime_runs(data_dir: Path, artifacts: list[MapArtifact]) -> None
         "meteo-france-system9": "meteo-france-system9",
         "dwd-gcfs-system22": "dwd-gcfs-system22",
     }
-    seen: set[tuple[str, str, str]] = set()
+    seen: set[tuple[str, str, str, ForecastRegion]] = set()
     for artifact in artifacts:
         if artifact.source_id not in directories:
             continue
-        key = (artifact.source_id, artifact.run_id, artifact.variable.value)
+        key = (artifact.source_id, artifact.run_id, artifact.variable.value, artifact.region)
         if key in seen:
             continue
         seen.add(key)
@@ -46,7 +47,11 @@ def _archive_realtime_runs(data_dir: Path, artifacts: list[MapArtifact]) -> None
                 source_id=artifact.source_id,
                 kind="realtime",
                 initialization=artifact.initialization,
-                variable=artifact.variable.value,
+                variable=(
+                    artifact.variable.value
+                    if artifact.region is ForecastRegion.NORTH_AMERICA
+                    else f"{artifact.region.value}-{artifact.variable.value}"
+                ),
             ),
             [
                 data_dir / "raw" / directory / artifact.run_id / "manifest.json",
@@ -55,13 +60,21 @@ def _archive_realtime_runs(data_dir: Path, artifacts: list[MapArtifact]) -> None
         )
 
 
+def _refresh_region(data_dir: Path, region: Region) -> list[MapArtifact]:
+    return [
+        *refresh_cfsv2(data_dir, region),
+        *refresh_seas5(data_dir, region=region),
+        *refresh_seas5(data_dir, METEO_FRANCE_SOURCE, region),
+        *refresh_seas5(data_dir, DWD_SOURCE, region),
+    ]
+
+
 def main() -> None:
     args = parse_args()
     artifacts = [
-        *refresh_cfsv2(args.data_dir),
-        *refresh_seas5(args.data_dir),
-        *refresh_seas5(args.data_dir, METEO_FRANCE_SOURCE),
-        *refresh_seas5(args.data_dir, DWD_SOURCE),
+        artifact
+        for region in [NORTH_AMERICA, EUROPE]
+        for artifact in _refresh_region(args.data_dir, region)
     ]
     _archive_realtime_runs(args.data_dir, artifacts)
     artifacts.extend(build_mean_anomaly_composites(args.data_dir, artifacts))

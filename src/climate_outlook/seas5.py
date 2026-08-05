@@ -9,8 +9,9 @@ import cdsapi
 import pandas as pd
 import xarray as xr
 
-from climate_outlook.models import ForecastVariable, ForecastView, MapArtifact
+from climate_outlook.models import ForecastRegion, ForecastVariable, ForecastView, MapArtifact
 from climate_outlook.provenance import write_run_manifest
+from climate_outlook.regions import NORTH_AMERICA, Region
 from climate_outlook.render import (
     RenderMetadata,
     WindOverlay,
@@ -37,6 +38,7 @@ class SourceRun:
     id: str
     initialization: str
     source: SeasonalSource
+    region: Region
 
 
 @dataclass(frozen=True)
@@ -73,16 +75,23 @@ def _latest_initialization(now: datetime | None = None) -> datetime:
     return previous - pd.DateOffset(months=1)
 
 
-def _run_id(initialization: datetime, source: SeasonalSource = SEAS5_SOURCE) -> str:
-    return f"{source.id}-{initialization:%Y%m}"
+def _run_id(
+    initialization: datetime,
+    source: SeasonalSource = SEAS5_SOURCE,
+    region: Region = NORTH_AMERICA,
+) -> str:
+    suffix = "" if region.id is ForecastRegion.NORTH_AMERICA else f"-{region.id.value}"
+    return f"{source.id}-{initialization:%Y%m}{suffix}"
 
 
 def _issue_month(initialization: str) -> str:
     return pd.Timestamp(initialization).strftime("%Y-%m")
 
 
-def _raw_run_dir(data_dir: Path, initialization: datetime, source: SeasonalSource) -> Path:
-    run_dir = data_dir / "raw" / source.id / _run_id(initialization, source)
+def _raw_run_dir(
+    data_dir: Path, initialization: datetime, source: SeasonalSource, region: Region
+) -> Path:
+    run_dir = data_dir / "raw" / source.id / _run_id(initialization, source, region)
     output = run_dir / "anomaly-members.nc"
     request = {
         "originating_centre": source.originating_centre,
@@ -96,7 +105,7 @@ def _raw_run_dir(data_dir: Path, initialization: datetime, source: SeasonalSourc
         "year": [f"{initialization:%Y}"],
         "month": [f"{initialization:%m}"],
         "leadtime_month": ["1", "2", "3", "4", "5", "6"],
-        "area": AREA,
+        "area": region.cds_area,
         "data_format": "netcdf",
     }
     request_path = run_dir / "request.json"
@@ -184,6 +193,7 @@ def _artifacts_for_variable(
         source_name=source.name,
         initialization=run.initialization,
         climatology=source.climatology,
+        region=run.region.id,
     )
     mean = members.mean("number")
     probability = _dominant_member_probability(members)
@@ -214,6 +224,11 @@ def _artifacts_for_variable(
             valid_month = pd.Timestamp(month_values.valid_month.item()).strftime("%Y-%m")
             relative_path = (
                 Path("maps")
+                / (
+                    Path()
+                    if run.region.id is ForecastRegion.NORTH_AMERICA
+                    else Path(run.region.id.value)
+                )
                 / variable.value
                 / view.value
                 / issue_month
@@ -241,6 +256,7 @@ def _artifacts_for_variable(
             artifacts.append(
                 MapArtifact(
                     source_id=source.id,
+                    region=run.region.id,
                     variable=variable,
                     view=view,
                     issue_month=issue_month,
@@ -255,9 +271,11 @@ def _artifacts_for_variable(
     return artifacts
 
 
-def refresh(data_dir: Path, source: SeasonalSource = SEAS5_SOURCE) -> list[MapArtifact]:
+def refresh(
+    data_dir: Path, source: SeasonalSource = SEAS5_SOURCE, region: Region = NORTH_AMERICA
+) -> list[MapArtifact]:
     initialization = _latest_initialization()
-    run_dir = _raw_run_dir(data_dir, initialization, source)
+    run_dir = _raw_run_dir(data_dir, initialization, source, region)
     variables, initialization_text = _member_anomalies(run_dir / "anomaly-members.nc")
     wind_members = _wind_members(run_dir / "anomaly-members.nc")
     normalized = xr.Dataset(
@@ -290,7 +308,12 @@ def refresh(data_dir: Path, source: SeasonalSource = SEAS5_SOURCE) -> list[MapAr
         for variable, members in variables.items()
         for artifact in _artifacts_for_variable(
             data_dir,
-            SourceRun(id=run_dir.name, initialization=initialization_text, source=source),
+            SourceRun(
+                id=run_dir.name,
+                initialization=initialization_text,
+                source=source,
+                region=region,
+            ),
             variable,
             members,
             wind_members,

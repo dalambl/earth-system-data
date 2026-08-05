@@ -2,18 +2,22 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
+from textwrap import wrap
 from typing import cast
 
 import cartopy.crs as ccrs
 import cartopy.feature as cfeature
+import matplotlib
+
+matplotlib.use("Agg")
+
 import matplotlib.pyplot as plt
 import xarray as xr
 from cartopy.mpl.geoaxes import GeoAxes
 from matplotlib.colors import BoundaryNorm, ListedColormap
 
-from climate_outlook.models import ForecastVariable
-
-NORTH_AMERICA_60N_EXTENT = (-150, -45, 15, 60)
+from climate_outlook.models import ForecastRegion, ForecastVariable
+from climate_outlook.regions import region_for
 
 
 @dataclass(frozen=True)
@@ -29,6 +33,7 @@ class RenderMetadata:
     source_name: str
     initialization: str
     climatology: str
+    region: ForecastRegion = ForecastRegion.NORTH_AMERICA
 
 
 @dataclass(frozen=True)
@@ -141,16 +146,19 @@ def render_map(
     wind: WindOverlay | None = None,
 ) -> None:
     output.parent.mkdir(parents=True, exist_ok=True)
-    projection = ccrs.LambertConformal(central_longitude=-98, central_latitude=38)
+    region = region_for(metadata.region)
+    projection = ccrs.LambertConformal(
+        central_longitude=region.central_longitude, central_latitude=region.central_latitude
+    )
     figure, raw_axis = plt.subplots(
         figsize=(8.5, 5.25),
-        layout="constrained",
         subplot_kw={"projection": projection},
     )
+    figure.subplots_adjust(bottom=0.16, left=0.06, right=0.9, top=0.9)
     axis = cast(GeoAxes, raw_axis)
     cmap = ListedColormap(style.colors)
     norm = BoundaryNorm(style.bounds, cmap.N, extend="both")
-    axis.set_extent(NORTH_AMERICA_60N_EXTENT, crs=ccrs.PlateCarree())
+    axis.set_extent(region.extent, crs=ccrs.PlateCarree())
     axis.add_feature(cfeature.LAND.with_scale("50m"), facecolor="#f5f2ec")
     axis.add_feature(cfeature.OCEAN.with_scale("50m"), facecolor="#d8e5eb")
     axis.add_feature(cfeature.BORDERS.with_scale("50m"), linewidth=0.5)
@@ -180,19 +188,21 @@ def render_map(
             transform=ccrs.PlateCarree(),
         )
     month = values.valid_month.dt.strftime("%B %Y").item()
-    axis.set_title(f"{metadata.source_name} · {month}", fontsize=13, weight="bold")
+    axis.set_title(f"{metadata.source_name} · {region.name} · {month}", fontsize=13, weight="bold")
     figure.colorbar(mesh, ax=axis, shrink=0.82, pad=0.03, extend="both", label=style.unit)
+    caption = "\n".join(
+        line
+        for part in [
+            f"{style.title}; initialized {metadata.initialization}; relative to {metadata.climatology}",
+            wind.description if wind else None,
+        ]
+        if part
+        for line in wrap(part, width=110)
+    )
     figure.text(
         0.5,
         0.01,
-        "\n".join(
-            part
-            for part in [
-                f"{style.title}; initialized {metadata.initialization}; relative to {metadata.climatology}",
-                wind.description if wind else None,
-            ]
-            if part
-        ),
+        caption,
         ha="center",
         fontsize=8,
     )
