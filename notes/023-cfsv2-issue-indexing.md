@@ -19,6 +19,11 @@ The forecast dashboard now explains the variable selector, issue month, and
 valid month directly above their controls. It also states that probability
 products may cover only the next calendar month.
 
+A browser review of anomaly, probability, and prior-issue states found that
+the explanation text inherited the rounded control-pill styling. The selector
+styles now apply only to direct navigation items, leaving the explanatory text
+plain and clearly separate from the clickable controls.
+
 ## Verification
 
 The retained CFSv2 anomaly file reports initialization
