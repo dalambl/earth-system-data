@@ -22,7 +22,7 @@ jobs:
       CDSAPI_KEY: ${{ secrets.CDSAPI_KEY }}
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-      CF_PAGES_PROJECT: ${{ vars.CF_PAGES_PROJECT }}
+      CF_WORKER_NAME: climate-outlook
 
     steps:
       - uses: actions/checkout@v7
@@ -36,4 +36,4 @@ jobs:
       - run: uv sync --locked --dev
       - run: uv run refresh-forecasts
       - run: uv run prepare-public-site
-      - run: npx --yes wrangler@4 pages deploy data/public --project-name "$CF_PAGES_PROJECT" --branch main
+      - run: npx --yes wrangler@4 deploy --assets data/public --name "$CF_WORKER_NAME" --compatibility-date 2026-08-05

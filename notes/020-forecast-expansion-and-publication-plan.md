@@ -56,7 +56,8 @@ requires source access, historical data, or deployment configuration.
 - [x] Implement and verify a SEAS5 10 m member-mean wind overlay; label its
   level and member treatment separately from the initially considered 850-hPa
   cross-source layer.
-- [x] Prepare a deployable static site and add a manual Cloudflare Pages
+- [x] Prepare a deployable static site and add a manual Cloudflare Workers
+  Static Assets
   publication workflow that consumes deployment secrets only at runtime; reject
   stale or non-catalogued files from the public bundle before deployment.
 - [ ] Configure the Cloudflare project, protected secrets, preview/production
@@ -179,34 +180,34 @@ shown as an explicitly experimental comparison.
 
 ## Cloudflare publication plan
 
-Keep forecast acquisition and processing outside Cloudflare Pages. Pages is for
-the static browser application; its build must never fetch CDS data or hold
+Keep forecast acquisition and processing outside the Cloudflare Worker. Workers
+Static Assets is for the static browser application; it must never fetch CDS data or hold
 provider credentials. A scheduled, credentialed refresh worker (initially a
 CI/container job) validates a completed run, uploads only public generated
-artefacts to Cloudflare R2, and then triggers a Pages deployment.
+artefacts to Cloudflare R2, and then deploys the Static Assets Worker.
 
 ```text
 Provider APIs → scheduled refresh/validation → private local or worker archive
                                          └→ public catalog + PNG/WebP → R2
-GitHub source → Cloudflare Pages build → static application → Pages/R2 assets
+GitHub Actions → Cloudflare Static Assets Worker → static application → Worker/R2 assets
 ```
 
 The deployment design needs these stages:
 
 1. Inventory public assets, expected sizes, retention, cache headers, and
-   whether Pages' bundle alone remains practical.
+   whether the Worker bundle alone remains practical.
 2. Create separate production and preview R2 buckets/prefixes for rendered maps
    and `catalog.json`; raw provider downloads and Zarr inputs remain private and
    outside the public bucket.
 3. Use least-privilege, environment-scoped secrets for CDS/API access and R2
-   upload. Never store them in Git, browser-exposed Pages variables, or
+   upload. Never store them in Git, browser-exposed Cloudflare variables, or
    generated metadata.
 4. Make publication atomic: validate catalog schema, map availability,
    provenance fields, and checksums; the local publication builder already
    validates that its bundle contains exactly catalogued public files. Upload a
    versioned run prefix, then update a small current-manifest pointer and
-   trigger Pages.
-5. Configure Pages previews for pull requests and production for `main`; bind a
+   deploy the Worker.
+5. Configure Worker previews for pull requests and production for `main`; bind a
    custom domain only after cache, rollback, availability, attribution/licensing,
    and monitoring checks pass.
 6. Add a public data/provenance page and freshness status. A failed refresh
@@ -226,7 +227,7 @@ The deployment design needs these stages:
    the three experimental composite maps with a receipt of sources, weights,
    and exclusions.
 6. **Cloudflare release:** publish validated static artifacts through R2 and
-   Pages with preview, production, rollback, cache, and failure-status tests.
+   Workers Static Assets with preview, production, rollback, cache, and failure-status tests.
 
 Completion means a visitor can identify geographic extent, forecast issue and
 valid period, source run, climatology, member treatment, contributing sources,
@@ -288,7 +289,7 @@ sections of this note.
 - [ ] Production and preview R2 buckets/prefixes, raw inputs excluded
 - [ ] Least-privilege, environment-scoped CDS and R2 secrets
 - [ ] Atomic publication: validate, upload versioned prefix, flip current manifest
-- [ ] Pages previews for pull requests, production for `main`
+- [ ] Worker previews for pull requests, production for `main`
 - [ ] Public data/provenance page and freshness status
 - [ ] Failed refresh keeps the previous validated forecast visible
 - [ ] Custom domain bound only after cache, rollback, and monitoring checks pass

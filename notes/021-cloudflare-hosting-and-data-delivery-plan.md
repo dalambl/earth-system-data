@@ -3,6 +3,15 @@
 **Status:** collaborative plan; initial product and archive decisions recorded
 **Decision date:** 2026-08-02; updated 2026-08-05
 
+## Current deployment decision
+
+The initial app is deployed as the `climate-outlook` **Workers Static Assets**
+Worker. GitHub Actions remains responsible for downloading forecasts and
+running the Python renderer; it deploys the validated `data/public` directory
+with `wrangler deploy --assets`. The Worker serves that completed static bundle
+at Cloudflare's edge and does not run scientific processing or hold CDS
+credentials. This replaces the previously planned Pages direct-upload project.
+
 ## Confirmed decisions
 
 - The production app host is `climateoutlook.lambl.net`; the map-asset host
@@ -34,33 +43,32 @@ Provider APIs ──> scheduled GitHub Actions refresh ──> private reproduci
                          ├─ validate ──> R2: immutable public map release
                          │                  assets.<domain>/releases/<release-id>/...
                          │
-                         └─ deploy ──> Pages: static app + release catalogue
+                         └─ deploy ──> Workers Static Assets: static app + release catalogue
                                             <domain>
-Browser ──> Pages app/catalogue ──> versioned R2 PNG/WebP maps
+Browser ──> Worker app/catalogue ──> versioned R2 PNG/WebP maps
 ```
 
-Use Cloudflare Pages for the static browser application and Cloudflare R2 for
+Use a Cloudflare Static Assets Worker for the static browser application and R2 for
 the public map archive. This fits the current app: the browser selects a map by
 catalogue metadata and displays one image; it does not inspect grids or
 calculate a forecast. It preserves the local-first contract: raw files, Zarr
 data, request receipts, and credentials remain private and reproducible outside
 the website.
 
-Pages can host the current small output by itself, but it is the wrong
-long-term map archive. On the Free plan, a Pages site is limited to 20,000
-files and 25 MiB per static asset; paid plans permit 100,000 files. R2 has
+The current Worker can host the small initial output, but it is the wrong
+long-term map archive. R2 has
 unlimited objects and bucket storage, is public only by explicit configuration,
 and supports objects up to 5 TiB. Historical, issue-aware map products will
-eventually stress the Pages file-count budget, while R2 is designed for this
-object-delivery job. [Pages limits](https://developers.cloudflare.com/pages/platform/limits/)
+eventually stress a static deployment's file-count budget, while R2 is designed
+for this object-delivery job. [Workers Static Assets](https://developers.cloudflare.com/workers/static-assets/)
 [R2 limits](https://developers.cloudflare.com/r2/platform/limits/)
 
 ## Public/private boundary
 
 | Class | Contents | Location | Visibility |
 |---|---|---|---|
-| App shell | HTML, JavaScript, CSS, release configuration | Pages | Public |
-| Catalogue | Map metadata, source profiles, freshness, public provenance summary | Pages release, optionally also R2 | Public |
+| App shell | HTML, JavaScript, CSS, release configuration | Workers Static Assets | Public |
+| Catalogue | Map metadata, source profiles, freshness, public provenance summary | Worker release, optionally also R2 | Public |
 | Rendered maps | PNG first; optional reviewed WebP derivative; safe map receipts | R2 immutable release prefix | Public read-only |
 | Future summaries | Small region/lead/variable JSON or columnar summaries | R2 release prefix | Public read-only |
 | Reproducibility archive | Raw GRIB/NetCDF, Zarr, members, reforecasts, complete manifests | Local/private archive; private R2 only if separately designed | Private |
@@ -83,8 +91,9 @@ makes them selectable without a backend.
 
 - It is exactly what the UI needs: a selected card resolves to one static
   asset.
-- Pages static requests are free and unlimited; R2 is suitable for public
-  unstructured assets and does not charge internet egress. [Pages pricing](https://developers.cloudflare.com/pages/functions/pricing/)
+- Workers Static Assets serves the completed browser bundle at the edge; R2 is
+  suitable for public unstructured assets and does not charge internet egress.
+  [Workers Static Assets](https://developers.cloudflare.com/workers/static-assets/)
   [R2 pricing](https://developers.cloudflare.com/r2/pricing/)
 - A full release is validated before a visitor sees it. A failed refresh cannot
   expose a half-computed map.
@@ -140,7 +149,7 @@ releases/<release-id>/
 ```
 
 Keep paths relative inside `catalog.json`. Add a small `release.json` in the
-Pages bundle with `release_id`, `asset_base_url`, `catalog_sha256`,
+Worker bundle with `release_id`, `asset_base_url`, `catalog_sha256`,
 `generated_at`, and a compatibility version. The browser resolves a map as
 `asset_base_url + relative_map_path`. This retains local portability and avoids
 environment-specific URLs in the artifact model.
@@ -181,13 +190,13 @@ Cloudflare cache configuration, WAF, and access controls. [R2 public buckets](ht
    traversal paths, raw formats, and credentials.
 3. Upload all R2 objects under a new release prefix with content type and cache
    control; list/read the exact expected keys to verify the upload.
-4. Deploy the Pages shell, `release.json`, and catalogue that reference only
-   the completed R2 prefix. The Pages deployment is the public pointer flip.
-5. Probe the Pages deployment and representative R2 map URLs. Record outcome
+4. Deploy the Worker shell, `release.json`, and catalogue that reference only
+   the completed R2 prefix. The Worker deployment is the public pointer flip.
+5. Probe the Worker deployment and representative R2 map URLs. Record outcome
    and release digest.
 
-Never overwrite a release object. If R2 upload fails, no Pages deployment can
-reference it. If Pages deployment fails, the prior Pages deployment still
+Never overwrite a release object. If R2 upload fails, no Worker deployment can
+reference it. If a Worker deployment fails, the prior Worker deployment still
 references its complete retained R2 release. This avoids a mutable current
 pointer becoming visible before a site is ready.
 
@@ -195,45 +204,42 @@ pointer becoming visible before a site is ready.
 
 | Resource | Proposed name | Purpose | Access |
 |---|---|---|---|
-| Pages direct-upload project | `climate-outlook` | App shell and release catalogue | GitHub Actions Pages-edit token |
+| Workers Static Assets Worker | `climate-outlook` | App shell and release catalogue | GitHub Actions Workers Scripts Edit token |
 | Production public R2 bucket | `climate-outlook-public` | Immutable maps and metadata | CI write/list; anonymous read only via custom domain |
 | Preview public R2 bucket | `climate-outlook-preview` | Pull-request fixture releases | Separate CI write/list; isolated from production |
 | Private archive | `climate-outlook-archive` | Raw files, Zarr, manifests | No public domain; separate credentials; retained indefinitely |
 | Domains | `climateoutlook.lambl.net`, `assets.climateoutlook.lambl.net` | App and map endpoints | Cloudflare DNS/zone administration |
-| Optional Worker | `climate-outlook-assets` | Later authorization/routing only | No scientific rendering |
+| Optional routing Worker | `climate-outlook-assets` | Later authorization/routing only | No scientific rendering |
 
 Use separate environment-scoped credentials:
 
-- `CLOUDFLARE_ACCOUNT_ID` as a repository variable; never emit it into browser
-  files.
-- A production Pages token scoped to the account/project with Pages Edit;
-  the existing Wrangler deployment already needs this capability.
+- `CLOUDFLARE_ACCOUNT_ID` as a protected GitHub secret; never emit it into
+  browser files.
+- A production token scoped to the account with **Workers Scripts: Edit**;
+  the Wrangler static-assets deployment needs this capability.
 - A production R2 S3 token scoped only to the public production bucket with
   object read/write/list; preview has a different token and bucket.
-- A private archive token unavailable to the Pages deploy job.
+- A private archive token unavailable to the Worker deploy job.
 - `CDSAPI_URL` and `CDSAPI_KEY` in protected GitHub production secrets, never
-  Cloudflare Pages variables or client JavaScript.
+  Cloudflare variables or client JavaScript.
 
 Use GitHub environments for approval/branch protection. Limit every token to
 one account and named resource, rotate on exposure, and retain `contents: read`
-workflow permission unless another permission is proven necessary. Direct Upload
-fits this generated-output workflow; Cloudflare documents that such a Pages
-project cannot later switch to Git integration. [Pages direct upload](https://developers.cloudflare.com/pages/get-started/direct-upload/)
-[Pages CI upload](https://developers.cloudflare.com/pages/how-to/use-direct-upload-with-continuous-integration/)
+workflow permission unless another permission is proven necessary.
 
 ## Workflow and operational plan
 
-The existing manual `publish-cloudflare-pages.yml` is the bootstrap: it
+The manual `publish-cloudflare-worker.yml` is the bootstrap: it
 refreshes, builds an allowlisted public bundle, and deploys with Wrangler.
-Evolve it; Pages must not fetch CDS data or run Python refreshes itself.
+Evolve it; the Worker must not fetch CDS data or run Python refreshes itself.
 
 | Trigger | Job | Destination | Purpose |
 |---|---|---|---|
 | `workflow_dispatch` | Live refresh and publication | Production | Controlled release/recovery |
 | Scheduled provider cadence | Live refresh and publication | Production | Normal forecast updates after availability window |
-| Pull request changing UI/schema/renderer | Fixture build and deploy | Preview Pages + preview R2 | Review without live provider secrets |
+| Pull request changing UI/schema/renderer | Fixture build and deploy | Preview Worker + preview R2 | Review without live provider secrets |
 | Push to `main` | Tests; no automatic live refresh initially | None | A code push is not a scientific issue |
-| Manual rollback | Redeploy prior Pages deployment | Production | Restore known-good release |
+| Manual rollback | Redeploy prior Worker version | Production | Restore known-good release |
 
 Keep the non-cancelling publication concurrency group. Once R2 exists, split
 the workflow into `test`, `refresh`, `validate`, `upload-assets`,
@@ -241,7 +247,7 @@ the workflow into `test`, `refresh`, `validate`, `upload-assets`,
 digest, public URLs, input run IDs, prior release, and failure message to the
 workflow summary.
 
-Refactor `prepare-public-site` into `data/public/pages` and
+Refactor `prepare-public-site` into `data/public/worker` and
 `data/public/r2`. Its validation must prove their combined content is exactly
 the approved manifest, including expected destinations, and must fail closed on
 a private or unlisted file. Local `forecast-site` remains fully local and uses
@@ -268,32 +274,33 @@ relative asset paths without R2 credentials.
   renderer revision, and redacted provenance.
 - [ ] Adapt browser code to resolve a configurable asset base URL while keeping
   local serving independent of R2.
-- [ ] Split Pages/R2 public outputs and add strict combined-manifest validation.
+- [ ] Split Worker/R2 public outputs and add strict combined-manifest validation.
 - [ ] Add fixtures for stale files, traversal, unlisted maps, raw provider
   files, wrong checksums, and incomplete releases.
 - [ ] Compare representative PNG/WebP maps at desktop and mobile widths.
 
 **Exit:** local build creates a complete immutable-looking release plus minimal
-Pages directory; it fails closed on unapproved content.
+Worker directory; it fails closed on unapproved content.
 
 ### 2. Provision and prove preview
 
-- [ ] Create the direct-upload Pages project, production/preview R2 buckets,
+- [x] Create the `climate-outlook` Static Assets Worker.
+- [ ] Create production/preview R2 buckets,
   custom domains, and narrowly scoped environment secrets.
 - [ ] Leave `r2.dev` disabled for production.
 - [ ] Configure HTTPS, cache rules, and basic traffic protection as needed.
 - [ ] Add lifecycle rules for transient prefixes only; never delete retained raw/Zarr
-  inputs or a release referenced by a live Pages deployment.
-- [ ] Publish and view a harmless fixture through preview Pages and preview R2.
+  inputs or a release referenced by a live Worker deployment.
+- [ ] Publish and view a harmless fixture through a preview Worker and preview R2.
 
 **Exit:** preview is isolated and needs no production or CDS credential.
 
 ### 3. Automate and test production safety
 
-- [ ] Implement the immutable R2-upload then Pages-deploy sequence.
+- [ ] Implement the immutable R2-upload then Worker-deploy sequence.
 - [ ] Smoke-test status, schema, cache headers, map URL, unavailable-state UI,
   freshness label, and asset loading on the exact deployment URL.
-- [ ] Test intentional R2 and Pages failures and prove the live release remains
+- [ ] Test intentional R2 and Worker failures and prove the live release remains
   complete.
 - [ ] Test rollback to a retained release, then forward recovery.
 - [ ] Add release-log/workflow-summary evidence and alerting for failures.
