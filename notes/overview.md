@@ -13,7 +13,7 @@ endpoint has no corresponding historical member-NetCDF archive for this period;
 its live refresh remains append-only from the first retained run onward.
 
 **2026-08-05** — The dashboard now has a Europe tab covering 30–72°N and
-15°W–60°E. Current CFSv2, ECMWF SEAS5, Météo-France System 9, and DWD System
+30°W–60°E, including Iceland. Current CFSv2, ECMWF SEAS5, Météo-France System 9, and DWD System
 22 data are retained independently from North America; the Europe tab defaults
 to their shared July 2026 seasonal issue.
 

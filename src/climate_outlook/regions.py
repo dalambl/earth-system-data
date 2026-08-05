@@ -29,7 +29,7 @@ NORTH_AMERICA = Region(
 EUROPE = Region(
     id=ForecastRegion.EUROPE,
     name="Europe",
-    extent=(-15, 60, 30, 72),
+    extent=(-30, 60, 30, 72),
     central_longitude=20,
     central_latitude=52,
 )

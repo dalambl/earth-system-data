@@ -3,8 +3,8 @@
 ## Result
 
 The local site now has separate North America and Europe navigation tabs. The
-Europe map extent is 30–72°N and 15°W–60°E, covering western and eastern
-Europe in one Lambert conformal view. Map artifacts and seasonal CDS requests
+Europe map extent is 30–72°N and 30°W–60°E, covering Iceland, western Europe,
+and eastern Europe in one Lambert conformal view. Map artifacts and seasonal CDS requests
 are region-scoped, so European refreshes cannot overwrite the North American
 catalogue or raw downloads.
 
@@ -28,3 +28,6 @@ and eastern Europe extent and country boundaries. The initial model-climate
 caption overflowed the frame; the renderer now uses a headless Agg backend,
 wraps captions, and reserves a bottom caption margin. Re-rendering verified the
 caption is fully visible.
+
+The western boundary was expanded from 15°W to 30°W and the Europe retrievals
+were repeated so Iceland is included in both the data values and map frame.

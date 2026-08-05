@@ -122,7 +122,7 @@ def test_multisystem_runs_use_source_specific_ids() -> None:
         _seasonal_run_id(initialization, METEO_FRANCE_SOURCE, EUROPE)
         == "meteo-france-system9-202607-europe"
     )
-    assert region_for(ForecastRegion.EUROPE).cds_area == [72, -15, 30, 60]
+    assert region_for(ForecastRegion.EUROPE).cds_area == [72, -30, 30, 60]
 
 
 def test_catalog_persists_map_artifacts_and_source_profiles(tmp_path) -> None:
