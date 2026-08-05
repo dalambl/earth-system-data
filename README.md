@@ -98,14 +98,15 @@ uv run prepare-public-site   # copy catalogued public assets into data/public
 
 ## Publication
 
-`.github/workflows/publish-cloudflare-pages.yml` is a manually triggered
-Cloudflare Pages publication workflow. It refreshes forecasts, prepares only
+`.github/workflows/publish-cloudflare-worker.yml` is a manually triggered
+Cloudflare Workers Static Assets publication workflow. It refreshes forecasts, prepares only
 the catalogued static assets, rejects stale or non-catalogued output before
 deployment, and deploys with runtime-only GitHub secrets.
 Before enabling it, configure `CDSAPI_URL`, `CDSAPI_KEY`,
-`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, and the `CF_PAGES_PROJECT`
-repository variable. Raw downloads, normalized Zarr stores, manifests, and
-credentials are never published.
+`CLOUDFLARE_API_TOKEN`, and `CLOUDFLARE_ACCOUNT_ID`. The token needs
+**Account → Workers Scripts → Edit** for the account that owns the
+`climate-outlook` Worker. Raw downloads, normalized Zarr stores, manifests,
+and credentials are never published.
 
 ## Repository layout
 

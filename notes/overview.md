@@ -21,6 +21,11 @@ as rendered maps and catalogue metadata only, selects
 `assets.climateoutlook.lambl.net` for public maps, and retains raw provider
 files and normalized Zarr stores indefinitely in a private R2 archive.
 
+**2026-08-05** — The public site deployment now targets the
+`climate-outlook` Cloudflare Workers Static Assets Worker. GitHub Actions
+retains all forecast acquisition and Python rendering, then deploys only the
+validated public bundle to Cloudflare.
+
 **2026-08-05** — Historical C3S anomaly-member retrieval now complements the
 raw member archive, enabling archived mean-anomaly, probability, agreement,
 and wind maps with the provider-matched model climate.
@@ -138,8 +143,8 @@ CONUS monthly maps, and serves the two-tab site.
 | [017](017-seas5-local-site.md) | Local ECMWF SEAS5 maps | Added a CDS-backed CONUS SEAS5 adapter using postprocessed 51-member anomalies, with mean-anomaly, member-probability, and agreement maps. |
 | [018](018-climate-outlook-rename.md) | Climate Outlook rename | Renamed the repository, Python package, local application, and GitHub remote from Earth System Data to Climate Outlook. |
 | [019](019-public-readme.md) | Public README | Reframed the README around the local forecast viewer, supported products, map interpretation, setup, and current scope. |
-| [020](020-forecast-expansion-and-publication-plan.md) | Forecast expansion and publication plan | Living delivery checklist for the 60°N issue-aware archive, source semantics and climatologies, readable source/map layout, new-source intake, verified SEAS5 10 m wind maps, provenance-rich composites, and Cloudflare Pages/R2 publication. |
-| [021](021-cloudflare-hosting-and-data-delivery-plan.md) | Cloudflare hosting and data delivery | Defines a Pages/R2 static-map release architecture with placeholder domains and an indefinite private R2 archive for raw and normalized forecast inputs. |
+| [020](020-forecast-expansion-and-publication-plan.md) | Forecast expansion and publication plan | Living delivery checklist for the 60°N issue-aware archive, source semantics and climatologies, readable source/map layout, new-source intake, verified SEAS5 10 m wind maps, provenance-rich composites, and Cloudflare Worker/R2 publication. |
+| [021](021-cloudflare-hosting-and-data-delivery-plan.md) | Cloudflare hosting and data delivery | Defines the Static Assets Worker/R2 static-map release architecture, the `climate-outlook` Worker deployment, custom app/map domains, and an indefinite private R2 archive for raw and normalized forecast inputs. |
 | [022](022-ecmwf-ens-and-glosea6-source-setup.md) | ECMWF ENS and GloSea6 setup | Records the access agreements, requested fields, delivery-route decision, verification gate, credential boundary, and verified resumable C3S monthly-member/Zarr archive path. |
 | [023](023-cfsv2-issue-indexing.md) | CFSv2 issue indexing | Indexes CFSv2 E3 products by their latest initialization and explains variable, issue month, and valid month in the forecast dashboard. |
 | [024](024-meteo-france-and-dwd-seasonal-forecasts.md) | Météo-France and DWD seasonal forecasts | Added C3S System 9 and System 22 current seasonal anomaly adapters, retaining source-specific requests and member-resolved map products. |
