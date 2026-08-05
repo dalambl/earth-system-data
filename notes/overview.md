@@ -6,6 +6,12 @@ target regions, and producing signals for hydrology and energy-demand work.
 
 ## Current status
 
+**2026-08-05** — CFSv2 issue-month indexing now uses the latest initialization
+in each E3 ten-day window. This keeps its current August anomaly maps and
+next-month September probability maps in the same August issue while retaining
+their distinct valid months. The dashboard now defines variable, issue month,
+and valid month beside the corresponding controls.
+
 **2026-08-02** — The forecast-expansion plan is now a living checklist. The
 60°N/issue-aware local catalog, run manifests, source explanations, source
 profiles, an experimental mean-anomaly composite, SEAS5 10 m member-mean wind
@@ -92,3 +98,4 @@ CONUS monthly maps, and serves the two-tab site.
 | [020](020-forecast-expansion-and-publication-plan.md) | Forecast expansion and publication plan | Living delivery checklist for the 60°N issue-aware archive, source semantics and climatologies, readable source/map layout, new-source intake, verified SEAS5 10 m wind maps, provenance-rich composites, and Cloudflare Pages/R2 publication. |
 | [021](021-cloudflare-hosting-and-data-delivery-plan.md) | Cloudflare hosting and data delivery | Recommends Pages for the static viewer and R2 for immutable public map releases, while keeping raw data private; defines release, cache, security, deployment, rollback, and data-product decisions. |
 | [022](022-ecmwf-ens-and-glosea6-source-setup.md) | ECMWF ENS and GloSea6 setup | Records the access agreements, requested fields, delivery-route decision, verification gate, credential boundary, and verified resumable C3S monthly-member/Zarr archive path. |
+| [023](023-cfsv2-issue-indexing.md) | CFSv2 issue indexing | Indexes CFSv2 E3 products by their latest initialization and explains variable, issue month, and valid month in the forecast dashboard. |

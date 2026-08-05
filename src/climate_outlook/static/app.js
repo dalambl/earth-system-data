@@ -97,11 +97,18 @@ const renderForecasts = (catalog) => {
       <p>Compare every locally available source for one issue time and valid period.</p>
     </section>
     <nav class="subnav" aria-label="Forecast variable">
-      <a class="${variable === "temperature" ? "selected" : ""}" href="${link({ tab: "forecasts", variable: "temperature", issue })}">Temperature</a>
-      <a class="${variable === "precipitation" ? "selected" : ""}" href="${link({ tab: "forecasts", variable: "precipitation", issue })}">Precipitation</a>
+      <div class="control-label"><strong>Variable</strong><span>Choose the quantity being forecast: 2 m air temperature or precipitation rate.</span></div>
+      <a class="${variable === "temperature" ? "selected" : ""}" href="${link({ tab: "forecasts", variable: "temperature", issue, view })}">Temperature</a>
+      <a class="${variable === "precipitation" ? "selected" : ""}" href="${link({ tab: "forecasts", variable: "precipitation", issue, view })}">Precipitation</a>
     </nav>
-    <nav class="subnav months" aria-label="Forecast issue month">${issueLinks || "No locally refreshed issues yet."}</nav>
-    <nav class="subnav months" aria-label="Valid month">${pageLinks || "No locally refreshed maps yet."}</nav>
+    <nav class="subnav months" aria-label="Forecast issue month">
+      <div class="control-label"><strong>Issue month</strong><span>The forecast release month, based on the latest initialization in each product. It is not the month being forecast.</span></div>
+      ${issueLinks || "No locally refreshed issues yet."}
+    </nav>
+    <nav class="subnav months" aria-label="Valid month">
+      <div class="control-label"><strong>Valid month</strong><span>The calendar month the forecast describes. Some products, such as CFSv2 probability, cover only the next month.</span></div>
+      ${pageLinks || "No locally refreshed maps yet."}
+    </nav>
     <nav class="subnav" aria-label="Forecast view">${viewLinks}</nav>
     <section class="map-grid">${cards || `<p class="empty">No locally refreshed maps are available yet.</p>`}</section>`;
 };
