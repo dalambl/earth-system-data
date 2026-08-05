@@ -20,7 +20,6 @@ from climate_outlook.render import (
 )
 
 DATASET = "seasonal-postprocessed-single-levels"
-SOURCE_ID = "ecmwf-seas5"
 AREA = [60, -150, 15, -45]
 VARIABLES = {
     ForecastVariable.TEMPERATURE: "t2a",
@@ -31,13 +30,39 @@ WIND_VARIABLES = {
     "v": "10m_v_component_of_wind_anomaly",
 }
 WIND_DATA_VARIABLES = {"u": ["ua10", "u10a", "10u"], "v": ["va10", "v10a", "10v"]}
-CLIMATOLOGY = "ECMWF SEAS5 model climate (CDS postprocessed anomaly)"
 
 
 @dataclass(frozen=True)
 class SourceRun:
     id: str
     initialization: str
+    source: SeasonalSource
+
+
+@dataclass(frozen=True)
+class SeasonalSource:
+    id: str
+    name: str
+    originating_centre: str
+    system: str
+
+    @property
+    def climatology(self) -> str:
+        return f"{self.name} model climate (CDS postprocessed anomaly)"
+
+
+SEAS5_SOURCE = SeasonalSource(
+    id="ecmwf-seas5", name="ECMWF SEAS5", originating_centre="ecmwf", system="51"
+)
+METEO_FRANCE_SOURCE = SeasonalSource(
+    id="meteo-france-system9",
+    name="Météo-France System 9",
+    originating_centre="meteo_france",
+    system="9",
+)
+DWD_SOURCE = SeasonalSource(
+    id="dwd-gcfs-system22", name="DWD GCFS System 22", originating_centre="dwd", system="22"
+)
 
 
 def _latest_initialization(now: datetime | None = None) -> datetime:
@@ -48,20 +73,20 @@ def _latest_initialization(now: datetime | None = None) -> datetime:
     return previous - pd.DateOffset(months=1)
 
 
-def _run_id(initialization: datetime) -> str:
-    return f"{SOURCE_ID}-{initialization:%Y%m}"
+def _run_id(initialization: datetime, source: SeasonalSource = SEAS5_SOURCE) -> str:
+    return f"{source.id}-{initialization:%Y%m}"
 
 
 def _issue_month(initialization: str) -> str:
     return pd.Timestamp(initialization).strftime("%Y-%m")
 
 
-def _raw_run_dir(data_dir: Path, initialization: datetime) -> Path:
-    run_dir = data_dir / "raw" / SOURCE_ID / _run_id(initialization)
+def _raw_run_dir(data_dir: Path, initialization: datetime, source: SeasonalSource) -> Path:
+    run_dir = data_dir / "raw" / source.id / _run_id(initialization, source)
     output = run_dir / "anomaly-members.nc"
     request = {
-        "originating_centre": "ecmwf",
-        "system": "51",
+        "originating_centre": source.originating_centre,
+        "system": source.system,
         "variable": [
             "2m_temperature_anomaly",
             "total_precipitation_anomalous_rate_of_accumulation",
@@ -154,23 +179,25 @@ def _artifacts_for_variable(
     members: xr.DataArray,
     wind_members: tuple[xr.DataArray, xr.DataArray],
 ) -> list[MapArtifact]:
+    source = run.source
     metadata = RenderMetadata(
-        source_name="ECMWF SEAS5",
+        source_name=source.name,
         initialization=run.initialization,
-        climatology=CLIMATOLOGY,
+        climatology=source.climatology,
     )
     mean = members.mean("number")
     probability = _dominant_member_probability(members)
     agreement = _member_agreement(members)
     wind = tuple(component.mean("number") for component in wind_members)
+    member_count = members.sizes["number"]
     treatments = {
-        ForecastView.ANOMALY: "Arithmetic mean of 51 member anomalies",
+        ForecastView.ANOMALY: f"Arithmetic mean of {member_count} member anomalies",
         ForecastView.PROBABILITY: (
-            "51-member probability above versus below the provider-native model climate; "
+            f"{member_count}-member probability above versus below the provider-native model climate; "
             "not a tercile forecast"
         ),
         ForecastView.AGREEMENT: (
-            "Signed 51-member agreement above versus below the provider-native model climate"
+            f"Signed {member_count}-member agreement above versus below the provider-native model climate"
         ),
         ForecastView.WIND: "Mean anomaly with a 10 m member-mean u/v wind overlay",
     }
@@ -191,7 +218,7 @@ def _artifacts_for_variable(
                 / view.value
                 / issue_month
                 / valid_month
-                / f"{SOURCE_ID}.png"
+                / f"{source.id}.png"
             )
             output = data_dir / "rendered" / relative_path
             if view is ForecastView.ANOMALY:
@@ -213,7 +240,7 @@ def _artifacts_for_variable(
                 )
             artifacts.append(
                 MapArtifact(
-                    source_id=SOURCE_ID,
+                    source_id=source.id,
                     variable=variable,
                     view=view,
                     issue_month=issue_month,
@@ -221,16 +248,16 @@ def _artifacts_for_variable(
                     path=relative_path.as_posix(),
                     run_id=run.id,
                     initialization=run.initialization,
-                    climatology=CLIMATOLOGY,
+                    climatology=source.climatology,
                     member_treatment=treatments[view],
                 )
             )
     return artifacts
 
 
-def refresh(data_dir: Path) -> list[MapArtifact]:
+def refresh(data_dir: Path, source: SeasonalSource = SEAS5_SOURCE) -> list[MapArtifact]:
     initialization = _latest_initialization()
-    run_dir = _raw_run_dir(data_dir, initialization)
+    run_dir = _raw_run_dir(data_dir, initialization, source)
     variables, initialization_text = _member_anomalies(run_dir / "anomaly-members.nc")
     wind_members = _wind_members(run_dir / "anomaly-members.nc")
     normalized = xr.Dataset(
@@ -241,21 +268,21 @@ def refresh(data_dir: Path) -> list[MapArtifact]:
         }
     )
     normalized.attrs = {
-        "source": "ECMWF SEAS5",
+        "source": source.name,
         "run_id": run_dir.name,
         "initialization": initialization_text,
-        "climatology": CLIMATOLOGY,
+        "climatology": source.climatology,
         "retrieved_at": datetime.now(UTC).isoformat(),
     }
-    normalized_path = data_dir / "normalized" / SOURCE_ID / f"{run_dir.name}.zarr"
+    normalized_path = data_dir / "normalized" / source.id / f"{run_dir.name}.zarr"
     normalized_path.parent.mkdir(parents=True, exist_ok=True)
     normalized.to_zarr(normalized_path, mode="w")
     write_run_manifest(
         run_dir,
-        source_id=SOURCE_ID,
+        source_id=source.id,
         run_id=run_dir.name,
         initialization=initialization_text,
-        climatology=CLIMATOLOGY,
+        climatology=source.climatology,
         request=json.loads((run_dir / "request.json").read_text()),
     )
     return [
@@ -263,7 +290,7 @@ def refresh(data_dir: Path) -> list[MapArtifact]:
         for variable, members in variables.items()
         for artifact in _artifacts_for_variable(
             data_dir,
-            SourceRun(id=run_dir.name, initialization=initialization_text),
+            SourceRun(id=run_dir.name, initialization=initialization_text, source=source),
             variable,
             members,
             wind_members,

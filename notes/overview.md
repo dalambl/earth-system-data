@@ -6,6 +6,11 @@ target regions, and producing signals for hydrology and energy-demand work.
 
 ## Current status
 
+**2026-08-05** — Météo-France System 9 and DWD GCFS System 22 current
+postprocessed C3S seasonal forecasts are now retained and rendered locally.
+Each uses provider-native model-climate anomalies and member-derived
+probability/agreement views; the July 2026 runs supply six monthly leads.
+
 **2026-08-05** — CFSv2 issue-month indexing now uses the latest initialization
 in each E3 ten-day window. This keeps its current August anomaly maps and
 next-month September probability maps in the same August issue while retaining
@@ -99,3 +104,4 @@ CONUS monthly maps, and serves the two-tab site.
 | [021](021-cloudflare-hosting-and-data-delivery-plan.md) | Cloudflare hosting and data delivery | Recommends Pages for the static viewer and R2 for immutable public map releases, while keeping raw data private; defines release, cache, security, deployment, rollback, and data-product decisions. |
 | [022](022-ecmwf-ens-and-glosea6-source-setup.md) | ECMWF ENS and GloSea6 setup | Records the access agreements, requested fields, delivery-route decision, verification gate, credential boundary, and verified resumable C3S monthly-member/Zarr archive path. |
 | [023](023-cfsv2-issue-indexing.md) | CFSv2 issue indexing | Indexes CFSv2 E3 products by their latest initialization and explains variable, issue month, and valid month in the forecast dashboard. |
+| [024](024-meteo-france-and-dwd-seasonal-forecasts.md) | Météo-France and DWD seasonal forecasts | Added C3S System 9 and System 22 current seasonal anomaly adapters, retaining source-specific requests and member-resolved map products. |

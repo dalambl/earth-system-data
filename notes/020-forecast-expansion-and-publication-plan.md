@@ -39,6 +39,9 @@ requires source access, historical data, or deployment configuration.
 - [ ] Implement and test real-time plus historical adapters for both sources.
 - [ ] Backfill the approved historical scope using resumable chunks and append
   each new source issue thereafter.
+- [x] Add C3S postprocessed seasonal adapters for Météo-France System 9 and DWD
+  GCFS System 22, retaining member-resolved current runs and rendering their
+  provider-native anomaly views.
 
 ### Derived products and publication
 
