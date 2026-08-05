@@ -6,6 +6,12 @@ target regions, and producing signals for hydrology and energy-demand work.
 
 ## Current status
 
+**2026-08-05** — A resumable January 2026 onward archive command now retains
+monthly member forecasts and Zarr stores for the active C3S seasonal sources:
+ECMWF SEAS5, Météo-France System 9, and DWD GCFS System 22. The CPC CFSv2
+endpoint has no corresponding historical member-NetCDF archive for this period;
+its live refresh remains append-only from the first retained run onward.
+
 **2026-08-05** — Météo-France System 9 and DWD GCFS System 22 current
 postprocessed C3S seasonal forecasts are now retained and rendered locally.
 Each uses provider-native model-climate anomalies and member-derived
@@ -105,3 +111,4 @@ CONUS monthly maps, and serves the two-tab site.
 | [022](022-ecmwf-ens-and-glosea6-source-setup.md) | ECMWF ENS and GloSea6 setup | Records the access agreements, requested fields, delivery-route decision, verification gate, credential boundary, and verified resumable C3S monthly-member/Zarr archive path. |
 | [023](023-cfsv2-issue-indexing.md) | CFSv2 issue indexing | Indexes CFSv2 E3 products by their latest initialization and explains variable, issue month, and valid month in the forecast dashboard. |
 | [024](024-meteo-france-and-dwd-seasonal-forecasts.md) | Météo-France and DWD seasonal forecasts | Added C3S System 9 and System 22 current seasonal anomaly adapters, retaining source-specific requests and member-resolved map products. |
+| [025](025-active-seasonal-history.md) | Active seasonal history | Added a resumable January 2026 onward C3S member-forecast archive for ECMWF, Météo-France, and DWD, with raw NetCDF, manifests, and per-run Zarr stores. |

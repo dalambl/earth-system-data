@@ -34,6 +34,7 @@ refresh-forecasts = "climate_outlook.refresh:main"
 forecast-site = "climate_outlook.site:main"
 prepare-public-site = "climate_outlook.publish:main"
 archive-glosea-history = "climate_outlook.glosea:main"
+archive-seasonal-history = "climate_outlook.seasonal_history:main"
 
 [dependency-groups]
 dev = [
