@@ -1,12 +1,19 @@
 from pathlib import Path
 
-from climate_outlook.cfsv2 import _issue_month
+from climate_outlook.cfsv2 import _is_month_start, _issue_month
 
 
 def test_cfsv2_issue_month_uses_the_latest_initialization() -> None:
     assert _issue_month("20260723 - 20260801") == "2026-08"
     assert _issue_month("Aug. 2-11 2026") == "2026-08"
     assert _issue_month("20260802") == "2026-08"
+
+
+def test_cfsv2_retains_only_windows_ending_on_the_month_start() -> None:
+    assert _is_month_start("20260723 - 20260801")
+    assert _is_month_start("20260801")
+    assert not _is_month_start("20260725 - 20260803")
+    assert not _is_month_start("20260805")
 
 
 def test_dashboard_explains_forecast_controls() -> None:
