@@ -5,8 +5,9 @@
 
 ## Confirmed decisions
 
-- The production domain remains `<domain>` until one is registered. The app and
-  map-asset hosts will be `<domain>` and `assets.<domain>`.
+- The production app host is `climateoutlook.lambl.net`; the map-asset host
+  will be `assets.climateoutlook.lambl.net` when the public R2 release is
+  enabled.
 - The first public product is the static app, rendered maps, a catalogue, and
   public source/provenance metadata. No raw forecast grids, Zarr stores, or
   member data will be public.
@@ -198,7 +199,7 @@ pointer becoming visible before a site is ready.
 | Production public R2 bucket | `climate-outlook-public` | Immutable maps and metadata | CI write/list; anonymous read only via custom domain |
 | Preview public R2 bucket | `climate-outlook-preview` | Pull-request fixture releases | Separate CI write/list; isolated from production |
 | Private archive | `climate-outlook-archive` | Raw files, Zarr, manifests | No public domain; separate credentials; retained indefinitely |
-| Domains | `<domain>`, `assets.<domain>` | App and map endpoints | Cloudflare DNS/zone administration |
+| Domains | `climateoutlook.lambl.net`, `assets.climateoutlook.lambl.net` | App and map endpoints | Cloudflare DNS/zone administration |
 | Optional Worker | `climate-outlook-assets` | Later authorization/routing only | No scientific rendering |
 
 Use separate environment-scoped credentials:
@@ -251,11 +252,11 @@ relative asset paths without R2 credentials.
 ### 0. Resolve product choices
 
 - [x] Confirm that first launch needs rendered maps/source metadata only.
-- [x] Keep `<domain>` and `assets.<domain>` as placeholders until a domain is registered.
+- [x] Select `climateoutlook.lambl.net` for the app and reserve
+  `assets.climateoutlook.lambl.net` for public map assets.
 - [x] Use a private R2 archive with no expiry for raw provider responses and normalized Zarr stores.
 - [ ] Select public rendered-map retention (recommended: retain every
   intentionally published issue; do not promise raw-data retention publicly).
-- [ ] Choose site domain and `assets` subdomain.
 - [ ] Review CPC, ECMWF/CDS, and future-provider terms for public derivative
   maps, attribution, and retention.
 - [ ] Choose whether public receipts show request URLs or only documentation
