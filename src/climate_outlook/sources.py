@@ -100,52 +100,6 @@ SEAS5_PROFILE = SourceProfile(
     ),
 )
 
-EXTENDED_RANGE_PROFILE = SourceProfile(
-    id="ecmwf-extended-range",
-    name="ECMWF ENS extended range",
-    provider="ECMWF",
-    description=(
-        "ECMWF's global extended-range ensemble bridges daily weather guidance and seasonal "
-        "outlooks with weekly products through day 46."
-    ),
-    source_url="https://www.ecmwf.int/en/forecasts/datasets/extended-range-ensemble-reforecasts-1-jan-starts-1981-2016",
-    documentation_url="https://confluence.ecmwf.int/pages/viewpage.action?pageId=435814838",
-    native_resolution="O320 octahedral grid (extended range)",
-    delivery_resolution="0.4° regular grid or provider-native grid, after access is configured",
-    cadence="Daily forecasts; Monday/Thursday reforecasts",
-    horizon="Six weekly products through day 46",
-    ensemble="100 perturbed members plus control; reforecast membership differs by product",
-    aggregation="Not installed; retain member-resolved weekly means before deriving any view",
-    mean_anomaly=(
-        "Will use provider weekly mean anomalies relative to the matching extended-range "
-        "model climate, with the provider processing recorded per run."
-    ),
-    probability=(
-        "Unavailable until real-time members and the matching reforecast thresholds are "
-        "retrieved; it will not be inferred from a mean map."
-    ),
-    agreement=(
-        "Unavailable until member-resolved weekly values are locally retained. If added, it "
-        "will be labelled as uncalibrated member agreement rather than probability."
-    ),
-    wind="Planned: use 850-hPa member-mean u/v only after compatible fields are retrieved.",
-    climatology="ECMWF extended-range model climate derived from reforecasts",
-    climatology_definition=(
-        "The matching weekly, lead-dependent extended-range reforecast climate used by ECMWF "
-        "for calibration. Its cycle, reference dates, and member count must be retained per run."
-    ),
-    available_variables=[
-        "Planned: 2 m temperature anomaly",
-        "Planned: total precipitation anomaly",
-        "Planned: 850 hPa zonal and meridional wind",
-    ],
-    status="Not enabled: real-time and hindcast retrieval require an ECMWF service agreement",
-    member_treatment=(
-        "No maps are installed. The adapter will archive weekly members and matched "
-        "reforecasts before computing anomalies, probabilities, or agreement."
-    ),
-)
-
 GLOSEA6_PROFILE = SourceProfile(
     id="met-office-glosea6",
     name="Met Office GloSea6",
@@ -242,7 +196,6 @@ def source_profiles() -> list[SourceProfile]:
     return [
         CFSV2_PROFILE,
         SEAS5_PROFILE,
-        EXTENDED_RANGE_PROFILE,
         GLOSEA6_PROFILE,
         COMPOSITE_PROFILE,
     ]

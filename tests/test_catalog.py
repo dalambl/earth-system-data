@@ -127,7 +127,6 @@ def test_catalog_persists_map_artifacts_and_source_profiles(tmp_path) -> None:
     assert [source.id for source in catalog.sources] == [
         "cfsv2-e3",
         "ecmwf-seas5",
-        "ecmwf-extended-range",
         "met-office-glosea6",
         "multi-source-experimental",
     ]
