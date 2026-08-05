@@ -29,6 +29,7 @@ dependencies = [
 ]
 
 [project.scripts]
+render-archive-forecasts = "climate_outlook.archive_dashboard:main"
 climate-outlook = "climate_outlook.cli:main"
 refresh-forecasts = "climate_outlook.refresh:main"
 forecast-site = "climate_outlook.site:main"

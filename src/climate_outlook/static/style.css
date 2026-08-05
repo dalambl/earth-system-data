@@ -38,7 +38,7 @@ h2 { margin: 0.2rem 0 0.8rem; }
 
 .subnav { align-items: center; display: flex; flex-wrap: wrap; gap: 0.45rem; margin: 2rem 0 0.75rem; }
 
-.subnav > a, .subnav > span { border: 1px solid #b7c4c0; border-radius: 999px; color: #284240; padding: 0.4rem 0.75rem; text-decoration: none; }
+.subnav > a, .subnav > span, .subnav > select { border: 1px solid #b7c4c0; border-radius: 999px; color: #284240; padding: 0.4rem 0.75rem; text-decoration: none; }
 
 .subnav .selected { background: #1f5d5c; border-color: #1f5d5c; color: white; }
 
