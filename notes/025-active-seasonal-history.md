@@ -18,11 +18,12 @@ manifest, and Zarr metadata all exist.
 
 The current CPC CFSv2 endpoint exposes only the latest aggregate anomaly and
 next-month probability NetCDFs. Its month-history pages retain rendered maps,
-but not equivalent member-resolved NetCDF fields. NOAA's NCEI operational
-monthly archive currently stops before 2026, so January 2026 onward CFSv2
-member fields cannot be retrospectively archived through either configured
-source. The live CFSv2 refresh already retains every new source response and
-Zarr store going forward.
+but not equivalent gridded NetCDF fields. NOAA's NCEI operational monthly-mean
+GRIB2 archive is now available through May 2026, but June and July 2026 have
+not yet been published there. The existing CFSv2 adapter does not ingest the
+NCEI GRIB2 archive, so it cannot retrospectively create the June or July
+Xarray/Zarr runs from either configured source. The live CFSv2 refresh already
+retains every new source response and Zarr store going forward.
 
 ## CFSv2 monthly retention cadence
 
