@@ -6,6 +6,10 @@ target regions, and producing signals for hydrology and energy-demand work.
 
 ## Current status
 
+**2026-08-05** — Historical C3S anomaly-member retrieval now complements the
+raw member archive, enabling archived mean-anomaly, probability, agreement,
+and wind maps with the provider-matched model climate.
+
 **2026-08-05** — The dashboard can now select any retained C3S issue month.
 It renders archived Zarr member fields as separate absolute mean-forecast maps
 (°C and mm/day), preserving existing map artifacts across refreshes.
@@ -127,3 +131,4 @@ CONUS monthly maps, and serves the two-tab site.
 | [025](025-active-seasonal-history.md) | Active seasonal history | Added a resumable January 2026 onward C3S member-forecast archive for ECMWF, Météo-France, and DWD, with raw NetCDF, manifests, and per-run Zarr stores; CFSv2 retains only month-start snapshots. |
 | [026](026-europe-forecast-dashboard.md) | Europe forecast dashboard | Added a Europe tab, region-scoped forecast artifacts and CDS retrievals, and validated the full western/eastern Europe map layout. |
 | [027](027-archive-dashboard.md) | Archive dashboard | Added issue-month selection and direct rendering of retained C3S Zarr member fields as absolute mean forecasts. |
+| [028](028-historical-anomaly-archive.md) | Historical anomaly archive | Added a resumable C3S postprocessed anomaly-member archive for historical anomaly, probability, agreement, and wind dashboard maps. |
