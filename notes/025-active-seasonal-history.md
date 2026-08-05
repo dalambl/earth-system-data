@@ -23,3 +23,12 @@ monthly archive currently stops before 2026, so January 2026 onward CFSv2
 member fields cannot be retrospectively archived through either configured
 source. The live CFSv2 refresh already retains every new source response and
 Zarr store going forward.
+
+## CFSv2 monthly retention cadence
+
+CFSv2 E3 retention is limited to source windows whose final initialization is
+the first day of a month. These are the requested monthly snapshots: each is
+the CPC E3 aggregate over the preceding ten days, ending on that month start.
+The separately published CPC probability file follows the same month-start
+retention rule. Later daily updates are discarded from staging and do not
+create raw files, Zarr stores, or dashboard artifacts.

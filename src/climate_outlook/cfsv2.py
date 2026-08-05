@@ -40,6 +40,12 @@ def _issue_month(initialization: str) -> str:
     return f"{latest_initialization[:4]}-{latest_initialization[4:6]}"
 
 
+def _is_month_start(initialization: str) -> bool:
+    dates = re.findall(r"\d{8}", initialization)
+    latest_initialization = dates[-1] if dates else _run_id(initialization).rsplit("-", 1)[-1]
+    return latest_initialization.endswith("01")
+
+
 def _download(url: str, output: Path) -> None:
     response = httpx.get(url, follow_redirects=True, timeout=60)
     response.raise_for_status()
@@ -47,12 +53,16 @@ def _download(url: str, output: Path) -> None:
     output.write_bytes(response.content)
 
 
-def _raw_run_dir(data_dir: Path) -> Path:
+def _raw_run_dir(data_dir: Path) -> Path | None:
     staging = data_dir / "raw" / "cfsv2" / ".staging"
     temperature = staging / "glbT2mMon.nc"
     _download(CFSV2_URLS[ForecastVariable.TEMPERATURE], temperature)
     with xr.open_dataset(temperature) as dataset:
-        run_id = _run_id(dataset.anom.attrs["initial_time"])
+        initialization = dataset.anom.attrs["initial_time"]
+        run_id = _run_id(initialization)
+    if not _is_month_start(initialization):
+        shutil.rmtree(staging)
+        return None
     run_dir = data_dir / "raw" / "cfsv2" / run_id
     if not run_dir.exists():
         run_dir.mkdir(parents=True)
@@ -74,7 +84,7 @@ def _latest_probability_urls() -> tuple[str, str]:
     )
 
 
-def _probability_run_dir(data_dir: Path) -> Path:
+def _probability_run_dir(data_dir: Path) -> Path | None:
     temperature_url, precipitation_url = _latest_probability_urls()
     staging = data_dir / "raw" / "cfsv2" / ".staging-probability"
     temperature = staging / "temperature-probability.nc"
@@ -82,6 +92,9 @@ def _probability_run_dir(data_dir: Path) -> Path:
     with xr.open_dataset(temperature) as dataset:
         initial_time = dataset.proba.attrs["initial_time"]
         valid_month = dataset.proba.time.dt.strftime("%Y%m").item()
+    if not _is_month_start(initial_time):
+        shutil.rmtree(staging)
+        return None
     run_dir = data_dir / "raw" / "cfsv2" / f"cfsv2-monthly-{initial_time}-{valid_month}"
     if not run_dir.exists():
         run_dir.mkdir(parents=True)
@@ -146,6 +159,8 @@ def _map_path(
 
 def _refresh_anomalies(data_dir: Path, region: Region) -> list[MapArtifact]:
     run_dir = _raw_run_dir(data_dir)
+    if run_dir is None:
+        return []
     temperature, initialization, climatology = _anomaly(
         run_dir / "glbT2mMon.nc", ForecastVariable.TEMPERATURE
     )
@@ -214,6 +229,8 @@ def _refresh_anomalies(data_dir: Path, region: Region) -> list[MapArtifact]:
 
 def _refresh_probability(data_dir: Path, region: Region) -> list[MapArtifact]:
     run_dir = _probability_run_dir(data_dir)
+    if run_dir is None:
+        return []
     temperature, initialization, climatology = _probability(
         run_dir / "temperature-probability.nc", ForecastVariable.TEMPERATURE
     )
