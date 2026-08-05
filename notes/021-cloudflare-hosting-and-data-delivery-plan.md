@@ -1,7 +1,25 @@
 # Cloudflare hosting and forecast-data delivery plan
 
-**Status:** proposed for collaborative review  
-**Decision date:** 2026-08-02
+**Status:** collaborative plan; initial product and archive decisions recorded
+**Decision date:** 2026-08-02; updated 2026-08-05
+
+## Confirmed decisions
+
+- The production domain remains `<domain>` until one is registered. The app and
+  map-asset hosts will be `<domain>` and `assets.<domain>`.
+- The first public product is the static app, rendered maps, a catalogue, and
+  public source/provenance metadata. No raw forecast grids, Zarr stores, or
+  member data will be public.
+- A private Cloudflare R2 archive will retain every raw provider response and
+  normalized Zarr store indefinitely. These scientific inputs must have no
+  lifecycle expiration rule.
+
+Private archive objects will use immutable per-source/run/region prefixes. A
+small manifest and checksum accompany every raw response and Zarr store, so a
+future refresh cannot silently replace an archived input. Lifecycle deletion is
+restricted to transient prefixes such as incomplete uploads and staging files;
+the exact cleanup age and whether older retained inputs move from Standard to
+Infrequent Access storage remain open cost/operational decisions.
 
 ## Recommendation
 
@@ -179,7 +197,7 @@ pointer becoming visible before a site is ready.
 | Pages direct-upload project | `climate-outlook` | App shell and release catalogue | GitHub Actions Pages-edit token |
 | Production public R2 bucket | `climate-outlook-public` | Immutable maps and metadata | CI write/list; anonymous read only via custom domain |
 | Preview public R2 bucket | `climate-outlook-preview` | Pull-request fixture releases | Separate CI write/list; isolated from production |
-| Private archive | `climate-outlook-archive` if R2 is chosen | Raw files, Zarr, manifests | No public domain; separate credentials |
+| Private archive | `climate-outlook-archive` | Raw files, Zarr, manifests | No public domain; separate credentials; retained indefinitely |
 | Domains | `<domain>`, `assets.<domain>` | App and map endpoints | Cloudflare DNS/zone administration |
 | Optional Worker | `climate-outlook-assets` | Later authorization/routing only | No scientific rendering |
 
@@ -232,7 +250,9 @@ relative asset paths without R2 credentials.
 
 ### 0. Resolve product choices
 
-- [ ] Confirm that first launch needs rendered maps/source metadata only.
+- [x] Confirm that first launch needs rendered maps/source metadata only.
+- [x] Keep `<domain>` and `assets.<domain>` as placeholders until a domain is registered.
+- [x] Use a private R2 archive with no expiry for raw provider responses and normalized Zarr stores.
 - [ ] Select public rendered-map retention (recommended: retain every
   intentionally published issue; do not promise raw-data retention publicly).
 - [ ] Choose site domain and `assets` subdomain.
@@ -261,8 +281,8 @@ Pages directory; it fails closed on unapproved content.
   custom domains, and narrowly scoped environment secrets.
 - [ ] Leave `r2.dev` disabled for production.
 - [ ] Configure HTTPS, cache rules, and basic traffic protection as needed.
-- [ ] Add lifecycle rules only after retention is agreed; never delete a release
-  referenced by a live Pages deployment.
+- [ ] Add lifecycle rules for transient prefixes only; never delete retained raw/Zarr
+  inputs or a release referenced by a live Pages deployment.
 - [ ] Publish and view a harmless fixture through preview Pages and preview R2.
 
 **Exit:** preview is isolated and needs no production or CDS credential.
@@ -314,10 +334,11 @@ need no Cloudflare access; and a rollback has been performed and recorded.
 
 ## Decisions for our next pass
 
-1. Confirm public rendered-map retention and whether historical issues are
+1. Select public rendered-map retention and whether historical issues are
    browsable at first launch.
-2. Choose a domain and approve R2 from day one (recommended) versus a temporary
-   Pages-only threshold.
-3. Decide whether regional numeric summaries are near-term; if yes, name the
+2. Set the private-archive storage-class policy: keep all retained data in
+   Standard or move older inputs to Infrequent Access after a chosen age.
+3. Set the transient-prefix cleanup age for staging and incomplete uploads.
+4. Decide whether regional numeric summaries are near-term; if yes, name the
    regions and fields for their first JSON contract.
-4. Approve the public-provenance disclosure level after provider licence review.
+5. Approve the public-provenance disclosure level after provider licence review.
