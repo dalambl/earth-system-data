@@ -5,7 +5,7 @@ from pathlib import Path
 
 import xarray as xr
 
-from climate_outlook.models import ForecastVariable, ForecastView, MapArtifact
+from climate_outlook.models import ForecastRegion, ForecastVariable, ForecastView, MapArtifact
 from climate_outlook.render import RenderMetadata, render_anomaly
 
 SOURCE_ID = "multi-source-experimental"
@@ -79,18 +79,18 @@ def _write_receipt(path: Path, artifacts: list[MapArtifact]) -> None:
 def build_mean_anomaly_composites(
     data_dir: Path, artifacts: list[MapArtifact]
 ) -> list[MapArtifact]:
-    groups: dict[tuple[ForecastVariable, str, str], list[MapArtifact]] = {}
+    groups: dict[tuple[ForecastRegion, ForecastVariable, str, str], list[MapArtifact]] = {}
     for artifact in artifacts:
         if artifact.view is ForecastView.ANOMALY and artifact.source_id in {
             "cfsv2-e3",
             "ecmwf-seas5",
         }:
             groups.setdefault(
-                (artifact.variable, artifact.issue_month, artifact.valid_month), []
+                (artifact.region, artifact.variable, artifact.issue_month, artifact.valid_month), []
             ).append(artifact)
 
     composites: list[MapArtifact] = []
-    for (variable, issue_month, valid_month), members in groups.items():
+    for (region, variable, issue_month, valid_month), members in groups.items():
         if len(members) < 2:
             continue
         composite = combine_mean_anomalies(
@@ -98,6 +98,7 @@ def build_mean_anomaly_composites(
         )
         relative_path = (
             Path("maps")
+            / (Path() if region is ForecastRegion.NORTH_AMERICA else Path(region.value))
             / variable.value
             / ForecastView.ANOMALY.value
             / issue_month
@@ -112,12 +113,14 @@ def build_mean_anomaly_composites(
                 source_name="Experimental multi-source blend",
                 initialization=issue_month,
                 climatology="Source-native model climates; see composite receipt",
+                region=region,
             ),
         )
         _write_receipt(
             data_dir
             / "rendered"
             / "composites"
+            / (Path() if region is ForecastRegion.NORTH_AMERICA else Path(region.value))
             / variable.value
             / issue_month
             / f"{valid_month}.json",
@@ -126,6 +129,7 @@ def build_mean_anomaly_composites(
         composites.append(
             MapArtifact(
                 source_id=SOURCE_ID,
+                region=region,
                 variable=variable,
                 view=ForecastView.ANOMALY,
                 issue_month=issue_month,

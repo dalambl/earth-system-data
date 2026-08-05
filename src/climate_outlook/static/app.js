@@ -1,6 +1,8 @@
 const app = document.querySelector("#app");
 const params = new URLSearchParams(location.search);
 const tab = params.get("tab") || "forecasts";
+const region = params.get("region") || (tab === "europe" ? "europe" : "north-america");
+const forecastTab = region === "europe" ? "europe" : "forecasts";
 
 const escapeHtml = (value) => String(value)
   .replaceAll("&", "&amp;")
@@ -9,6 +11,7 @@ const escapeHtml = (value) => String(value)
   .replaceAll('"', "&quot;");
 
 const link = (values) => `?${new URLSearchParams(values)}`;
+const forecastLink = (values) => link({ tab: forecastTab, region, ...values });
 
 const sourceCard = (source) => `
   <article class="source-card">
@@ -45,11 +48,22 @@ const renderSources = (catalog) => {
 const renderForecasts = (catalog) => {
   const variable = params.get("variable") || "temperature";
   const view = params.get("view") || "anomaly";
-  const variableArtifacts = catalog.artifacts.filter((artifact) => artifact.variable === variable);
+  const regionName = region === "europe" ? "Europe" : "North America";
+  const variableArtifacts = catalog.artifacts.filter(
+    (artifact) => artifact.region === region && artifact.variable === variable,
+  );
   const issueMonths = [...new Set(variableArtifacts.map((artifact) => artifact.issue_month))]
     .sort()
     .reverse();
-  const issue = params.get("issue") || issueMonths[0];
+  const europeIssue = [...issueMonths].sort((left, right) => {
+    const sourceCount = (issueMonth) => new Set(
+      variableArtifacts
+        .filter((artifact) => artifact.issue_month === issueMonth)
+        .map((artifact) => artifact.source_id),
+    ).size;
+    return sourceCount(right) - sourceCount(left) || right.localeCompare(left);
+  })[0];
+  const issue = params.get("issue") || (region === "europe" ? europeIssue : issueMonths[0]);
   const issueArtifacts = variableArtifacts.filter((artifact) => artifact.issue_month === issue);
   const viewMonths = [...new Set(
     issueArtifacts
@@ -61,15 +75,15 @@ const renderForecasts = (catalog) => {
     (artifact) => artifact.valid_month === month && artifact.view === view,
   );
   const title = variable === "temperature" ? "Temperature" : "Precipitation";
-  const issueLinks = issueMonths.map((item) => `<a class="${item === issue ? "selected" : ""}" href="${link({ tab: "forecasts", variable, issue: item, view })}">${item}</a>`).join("");
-  const pageLinks = viewMonths.map((item) => `<a class="${item === month ? "selected" : ""}" href="${link({ tab: "forecasts", variable, issue, month: item, view })}">${item}</a>`).join("");
+  const issueLinks = issueMonths.map((item) => `<a class="${item === issue ? "selected" : ""}" href="${forecastLink({ variable, issue: item, view })}">${item}</a>`).join("");
+  const pageLinks = viewMonths.map((item) => `<a class="${item === month ? "selected" : ""}" href="${forecastLink({ variable, issue, month: item, view })}">${item}</a>`).join("");
   const viewLinks = ["anomaly", "probability", "agreement", "wind"].map((item) => {
     const label = item === "anomaly" ? "Mean anomaly" : item === "probability" ? "Probability" : item === "agreement" ? "Member agreement" : "Mean anomaly + wind";
     const targetMonths = issueArtifacts
       .filter((artifact) => artifact.view === item)
       .map((artifact) => artifact.valid_month);
     const targetMonth = targetMonths.includes(month) ? month : targetMonths.sort()[0] || month;
-    return `<a class="${item === view ? "selected" : ""}" href="${link({ tab: "forecasts", variable, issue, month: targetMonth, view: item })}">${label}</a>`;
+    return `<a class="${item === view ? "selected" : ""}" href="${forecastLink({ variable, issue, month: targetMonth, view: item })}">${label}</a>`;
   }).join("");
   const artifactBySource = new Map(artifacts.map((artifact) => [artifact.source_id, artifact]));
   const cards = catalog.sources.map((source) => {
@@ -93,13 +107,13 @@ const renderForecasts = (catalog) => {
   app.innerHTML = `
     <section class="intro">
       <p class="eyebrow">Latest local refresh: ${new Date(catalog.generated_at).toLocaleString()}</p>
-      <h1>${title} forecasts</h1>
+      <h1>${regionName} ${title.toLowerCase()} forecasts</h1>
       <p>Compare every locally available source for one issue time and valid period.</p>
     </section>
     <nav class="subnav" aria-label="Forecast variable">
       <div class="control-label"><strong>Variable</strong><span>Choose the quantity being forecast: 2 m air temperature or precipitation rate.</span></div>
-      <a class="${variable === "temperature" ? "selected" : ""}" href="${link({ tab: "forecasts", variable: "temperature", issue, view })}">Temperature</a>
-      <a class="${variable === "precipitation" ? "selected" : ""}" href="${link({ tab: "forecasts", variable: "precipitation", issue, view })}">Precipitation</a>
+      <a class="${variable === "temperature" ? "selected" : ""}" href="${forecastLink({ variable: "temperature", issue, view })}">Temperature</a>
+      <a class="${variable === "precipitation" ? "selected" : ""}" href="${forecastLink({ variable: "precipitation", issue, view })}">Precipitation</a>
     </nav>
     <nav class="subnav months" aria-label="Forecast issue month">
       <div class="control-label"><strong>Issue month</strong><span>The forecast release month, based on the latest initialization in each product. It is not the month being forecast.</span></div>
