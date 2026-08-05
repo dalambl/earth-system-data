@@ -100,6 +100,98 @@ SEAS5_PROFILE = SourceProfile(
     ),
 )
 
+METEO_FRANCE_PROFILE = SourceProfile(
+    id="meteo-france-system9",
+    name="Météo-France System 9",
+    provider="Météo-France / Copernicus Climate Data Store",
+    description=(
+        "Météo-France's System 9 is a global seasonal ensemble distributed through the C3S "
+        "multi-system archive. This catalog uses its latest postprocessed monthly anomalies."
+    ),
+    source_url="https://cds.climate.copernicus.eu/datasets/seasonal-postprocessed-single-levels",
+    documentation_url="https://cds.climate.copernicus.eu/datasets/seasonal-postprocessed-single-levels?tab=documentation",
+    native_resolution="Provider-native global seasonal grid",
+    delivery_resolution="CDS NetCDF delivery over North America through 60°N",
+    cadence="Monthly",
+    horizon="Six monthly leads in the current CDS postprocessed product",
+    ensemble="Member count recorded from each CDS response",
+    aggregation="Monthly member anomalies, then arithmetic ensemble mean",
+    mean_anomaly=(
+        "The arithmetic mean of the retained monthly member anomalies supplied by CDS, in "
+        "Météo-France's model-climate reference frame."
+    ),
+    probability=(
+        "The fraction of members above or below the provider-native model climate. This is "
+        "not a calibrated tercile probability."
+    ),
+    agreement=(
+        "The uncalibrated signed difference between members above and below model climate. "
+        "Positive values favour above-climate members; negative values favour below-climate."
+    ),
+    wind="A 10 m member-mean u/v anomaly overlay is available on anomaly maps.",
+    climatology="Lead- and location-matched Météo-France System 9 model climate",
+    climatology_definition=(
+        "CDS postprocessed anomalies use the matching Météo-France System 9 model/reforecast "
+        "climate for the initialization, lead, calendar month, location, and system."
+    ),
+    available_variables=[
+        "2 m temperature anomaly",
+        "precipitation-rate anomaly",
+        "member probability and agreement above versus below model climatology",
+    ],
+    status="Ready for local refresh with CDS API credentials",
+    member_treatment=(
+        "Maps retain the member anomalies supplied by CDS. Probability is the fraction above "
+        "or below the provider-native model climate, not a calibrated tercile forecast."
+    ),
+)
+
+DWD_PROFILE = SourceProfile(
+    id="dwd-gcfs-system22",
+    name="DWD GCFS System 22",
+    provider="DWD / Copernicus Climate Data Store",
+    description=(
+        "DWD's System 22 is a global seasonal ensemble distributed through the C3S "
+        "multi-system archive. This catalog uses its latest postprocessed monthly anomalies."
+    ),
+    source_url="https://cds.climate.copernicus.eu/datasets/seasonal-postprocessed-single-levels",
+    documentation_url="https://cds.climate.copernicus.eu/datasets/seasonal-postprocessed-single-levels?tab=documentation",
+    native_resolution="Provider-native global seasonal grid",
+    delivery_resolution="CDS NetCDF delivery over North America through 60°N",
+    cadence="Monthly",
+    horizon="Six monthly leads in the current CDS postprocessed product",
+    ensemble="Member count recorded from each CDS response",
+    aggregation="Monthly member anomalies, then arithmetic ensemble mean",
+    mean_anomaly=(
+        "The arithmetic mean of the retained monthly member anomalies supplied by CDS, in "
+        "DWD's model-climate reference frame."
+    ),
+    probability=(
+        "The fraction of members above or below the provider-native model climate. This is "
+        "not a calibrated tercile probability."
+    ),
+    agreement=(
+        "The uncalibrated signed difference between members above and below model climate. "
+        "Positive values favour above-climate members; negative values favour below-climate."
+    ),
+    wind="A 10 m member-mean u/v anomaly overlay is available on anomaly maps.",
+    climatology="Lead- and location-matched DWD System 22 model climate",
+    climatology_definition=(
+        "CDS postprocessed anomalies use the matching DWD System 22 model/reforecast climate "
+        "for the initialization, lead, calendar month, location, and system."
+    ),
+    available_variables=[
+        "2 m temperature anomaly",
+        "precipitation-rate anomaly",
+        "member probability and agreement above versus below model climatology",
+    ],
+    status="Ready for local refresh with CDS API credentials",
+    member_treatment=(
+        "Maps retain the member anomalies supplied by CDS. Probability is the fraction above "
+        "or below the provider-native model climate, not a calibrated tercile forecast."
+    ),
+)
+
 GLOSEA6_PROFILE = SourceProfile(
     id="met-office-glosea6",
     name="Met Office GloSea6",
@@ -196,6 +288,8 @@ def source_profiles() -> list[SourceProfile]:
     return [
         CFSV2_PROFILE,
         SEAS5_PROFILE,
+        METEO_FRANCE_PROFILE,
+        DWD_PROFILE,
         GLOSEA6_PROFILE,
         COMPOSITE_PROFILE,
     ]

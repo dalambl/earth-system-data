@@ -12,11 +12,16 @@ from climate_outlook.models import ForecastVariable, ForecastView, MapArtifact
 from climate_outlook.provenance import write_run_manifest
 from climate_outlook.publish import prepare_public_site, validate_public_site
 from climate_outlook.seas5 import (
+    DWD_SOURCE,
+    METEO_FRANCE_SOURCE,
     _dominant_member_probability,
     _latest_initialization,
     _member_agreement,
     _member_anomalies,
     _wind_members,
+)
+from climate_outlook.seas5 import (
+    _run_id as _seasonal_run_id,
 )
 from climate_outlook.site import build_site
 
@@ -107,6 +112,13 @@ def test_seas5_uses_previous_month_before_the_sixth_release_day() -> None:
     assert _latest_initialization(datetime(2026, 8, 6, tzinfo=UTC)).strftime("%Y-%m") == "2026-08"
 
 
+def test_multisystem_runs_use_source_specific_ids() -> None:
+    initialization = datetime(2026, 7, 1, tzinfo=UTC)
+
+    assert _seasonal_run_id(initialization, METEO_FRANCE_SOURCE) == "meteo-france-system9-202607"
+    assert _seasonal_run_id(initialization, DWD_SOURCE) == "dwd-gcfs-system22-202607"
+
+
 def test_catalog_persists_map_artifacts_and_source_profiles(tmp_path) -> None:
     artifact = MapArtifact(
         source_id="cfsv2-e3",
@@ -127,6 +139,8 @@ def test_catalog_persists_map_artifacts_and_source_profiles(tmp_path) -> None:
     assert [source.id for source in catalog.sources] == [
         "cfsv2-e3",
         "ecmwf-seas5",
+        "meteo-france-system9",
+        "dwd-gcfs-system22",
         "met-office-glosea6",
         "multi-source-experimental",
     ]
