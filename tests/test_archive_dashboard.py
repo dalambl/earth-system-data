@@ -38,3 +38,27 @@ def test_archive_forecast_values_are_member_means_with_display_units() -> None:
     assert temperature.attrs["units"] == "degC"
     assert precipitation.values.item() == pytest.approx(172.8)
     assert precipitation.attrs["units"] == "mm/day"
+
+
+def test_archive_forecast_values_support_glosea_indexing_time() -> None:
+    dataset = xr.Dataset(
+        {
+            "t2m": (
+                ("number", "indexing_time", "forecastMonth", "latitude", "longitude"),
+                np.array([[[[[273.15]]]], [[[[275.15]]]]]),
+            ),
+        },
+        coords={
+            "number": [0, 1],
+            "indexing_time": [datetime(2026, 7, 1)],
+            "forecastMonth": [1],
+            "latitude": [40],
+            "longitude": [-100],
+        },
+        attrs={"initialization": "2026-07-01"},
+    )
+
+    temperature = _forecast_values(dataset, ForecastVariable.TEMPERATURE)
+
+    assert temperature.valid_month.dt.strftime("%Y-%m").item() == "2026-08"
+    assert temperature.values.item() == 1.0

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+from dataclasses import dataclass
 from pathlib import Path
 
 import pandas as pd
@@ -11,7 +12,27 @@ from climate_outlook.models import ForecastVariable, ForecastView, MapArtifact
 from climate_outlook.render import RenderMetadata, render_forecast
 from climate_outlook.seas5 import DWD_SOURCE, METEO_FRANCE_SOURCE, SEAS5_SOURCE
 
-SOURCES = [SEAS5_SOURCE, METEO_FRANCE_SOURCE, DWD_SOURCE]
+
+@dataclass(frozen=True)
+class ArchivedSource:
+    id: str
+    name: str
+    path_pattern: str
+    latest_only: bool = False
+
+
+SOURCES = [
+    ArchivedSource(source.id, source.name, f"{source.id}-*-system{source.system}.zarr")
+    for source in [SEAS5_SOURCE, METEO_FRANCE_SOURCE, DWD_SOURCE]
+]
+SOURCES.append(
+    ArchivedSource(
+        "met-office-glosea6",
+        "Met Office GloSea6",
+        "met-office-glosea6-*.zarr",
+        latest_only=True,
+    )
+)
 DATA_VARIABLES = {
     ForecastVariable.TEMPERATURE: "t2m",
     ForecastVariable.PRECIPITATION: "tprate",
@@ -19,9 +40,10 @@ DATA_VARIABLES = {
 
 
 def _forecast_values(dataset: xr.Dataset, variable: ForecastVariable) -> xr.DataArray:
-    values = (
-        dataset[DATA_VARIABLES[variable]].mean("number").isel(forecast_reference_time=0, drop=True)
+    time_dimension = (
+        "forecast_reference_time" if "forecast_reference_time" in dataset.dims else "indexing_time"
     )
+    values = dataset[DATA_VARIABLES[variable]].mean("number").isel({time_dimension: 0}, drop=True)
     initialization = pd.Timestamp(dataset.attrs["initialization"])
     valid_months = [
         initialization + pd.DateOffset(months=int(lead)) for lead in values.forecastMonth.values
@@ -44,7 +66,10 @@ def archive_artifacts(data_dir: Path) -> list[MapArtifact]:
     artifacts: list[MapArtifact] = []
     for source in SOURCES:
         normalized_dir = data_dir / "normalized" / source.id
-        for path in sorted(normalized_dir.glob(f"{source.id}-*-system{source.system}.zarr")):
+        paths = sorted(normalized_dir.glob(source.path_pattern))
+        if source.latest_only:
+            paths = paths[-1:]
+        for path in paths:
             with xr.open_zarr(path) as dataset:
                 initialization = dataset.attrs["initialization"]
                 issue_month = pd.Timestamp(initialization).strftime("%Y-%m")
