@@ -18,3 +18,12 @@ When a selected issue is newer than a source's latest available issue, an
 unavailable card now says that the provider publication is awaited. This keeps
 the available CFSv2 August map visible while accurately distinguishing an
 unpublished C3S release from a local refresh failure.
+
+## Publication workflow guard
+
+The first public refresh after midnight UTC on 6 August tried the August C3S
+postprocessed request and failed because that release remained unavailable.
+The live C3S refresh now uses the common 10th-of-month release boundary already
+used by the raw monthly-member archive. Until then it retains the previous
+complete C3S issue, allowing a public update to publish current CFSv2 and the
+last valid C3S maps without a failed CDS request.

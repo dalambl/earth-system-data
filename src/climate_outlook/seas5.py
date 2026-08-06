@@ -31,6 +31,7 @@ WIND_VARIABLES = {
     "v": "10m_v_component_of_wind_anomaly",
 }
 WIND_DATA_VARIABLES = {"u": ["ua10", "u10a", "10u"], "v": ["va10", "v10a", "10v"]}
+C3S_POSTPROCESSED_RELEASE_DAY = 10
 
 
 @dataclass(frozen=True)
@@ -69,7 +70,7 @@ DWD_SOURCE = SeasonalSource(
 
 def _latest_initialization(now: datetime | None = None) -> datetime:
     current = (now or datetime.now(UTC)).astimezone(UTC)
-    if current.day >= 6:
+    if current.day >= C3S_POSTPROCESSED_RELEASE_DAY:
         return current.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
     previous = current.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
     return previous - pd.DateOffset(months=1)
