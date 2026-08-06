@@ -98,9 +98,17 @@ const renderForecasts = (catalog) => {
   const cards = catalog.sources.map((source) => {
     const artifact = artifactBySource.get(source.id);
     if (!artifact) {
+      const latestSourceIssue = variableArtifacts
+        .filter((item) => item.source_id === source.id)
+        .map((item) => item.issue_month)
+        .sort()
+        .at(-1);
+      const availability = latestSourceIssue && issue > latestSourceIssue
+        ? `Awaiting provider publication for ${escapeHtml(issue)}.`
+        : `No ${escapeHtml(view)} map is installed for ${escapeHtml(month || "this month")}.`;
       return `<article class="map-card unavailable">
         <div><p class="eyebrow">${escapeHtml(source.provider)}</p><h2>${escapeHtml(source.name)}</h2></div>
-        <p>No ${escapeHtml(view)} map is installed for ${escapeHtml(month || "this month")}.</p>
+        <p>${availability}</p>
         <p>${escapeHtml(source.status)}</p>
         <p class="muted">${escapeHtml(source.member_treatment)}</p>
         <p><a href="${link({ tab: "sources" })}">View source details</a></p>
