@@ -23,4 +23,5 @@ def test_dashboard_explains_forecast_controls() -> None:
     assert "Choose the quantity being forecast" in dashboard
     assert "Select the forecast release year and month." in dashboard
     assert "The calendar month the forecast describes" in dashboard
+    assert "Awaiting provider publication" in dashboard
     assert ".subnav > a, .subnav > span" in styles

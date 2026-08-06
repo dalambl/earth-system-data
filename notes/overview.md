@@ -6,6 +6,10 @@ target regions, and producing signals for hydrology and energy-demand work.
 
 ## Current status
 
+**2026-08-05** — CFSv2 has retained August 2026 maps for North America and
+Europe. The matching August C3S seasonal releases are not published in CDS
+yet; unavailable cards now make that provider-side availability explicit.
+
 **2026-08-05** — NOAA's historical CFSv2 monthly-mean GRIB2 archive currently
 ends at May 2026. June and July 2026 cannot yet be added as gridded
 Xarray/Zarr runs; CPC's history for those issues is rendered-map only.
@@ -153,3 +157,4 @@ CONUS monthly maps, and serves the two-tab site.
 | [027](027-archive-dashboard.md) | Archive dashboard | Added issue-month selection and direct rendering of retained C3S Zarr member fields as absolute mean forecasts. |
 | [028](028-historical-anomaly-archive.md) | Historical anomaly archive | Added a resumable C3S postprocessed anomaly-member archive for historical anomaly, probability, agreement, and wind dashboard maps. |
 | [029](029-website-design-refresh.md) | Website design refresh | Applied a clean editorial visual system to the local dashboard and verified desktop and mobile forecast/source views in a browser. |
+| [030](030-august-source-availability.md) | August source availability | Verified CFSv2 August maps, confirmed the C3S August release is not yet published, and made the dashboard distinguish provider publication lag from a missing local map. |
