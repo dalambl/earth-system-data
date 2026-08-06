@@ -203,15 +203,15 @@ GLOSEA6_PROFILE = SourceProfile(
     source_url="https://www.metoffice.gov.uk/research/climate/seasonal-to-decadal/gpc-outlooks/user-guide/global-seasonal-forecasting-system-glosea6",
     documentation_url="https://www.metoffice.gov.uk/research/climate/seasonal-to-decadal/operational-systems",
     native_resolution="0.8° latitude × 0.5° longitude atmosphere; 0.25° ocean",
-    delivery_resolution="To be recorded from the enabled C3S or Met Office delivery",
+    delivery_resolution="1° CDS NetCDF delivery over North America through 60°N",
     cadence="Weekly seasonal product from a three-week lagged-member window",
     horizon="Six months",
-    ensemble="42-member weekly seasonal forecast; hindcast membership is source-specific",
-    aggregation="Not installed; preserve provider-delivered member and calibration metadata",
-    mean_anomaly=(
-        "Will be a member mean relative to the matched GloSea6 hindcast/model climate, unless "
-        "the provider supplies an explicitly processed anomaly product."
+    ensemble=(
+        "60 retained monthly members in the latest CDS archive; the Met Office operational "
+        "weekly product is a 42-member lagged ensemble"
     ),
+    aggregation="Arithmetic mean of the latest retained monthly members for absolute forecast maps",
+    mean_anomaly=("Not installed: anomalies require the matched GloSea6 hindcast/model climate."),
     probability=(
         "Unavailable until the selected delivery path provides real-time members and matched "
         "hindcast thresholds."
@@ -220,22 +220,22 @@ GLOSEA6_PROFILE = SourceProfile(
         "Unavailable until member-resolved values are retained. Any future agreement product "
         "will remain distinct from calibrated/provider probability."
     ),
-    wind="Planned: use 850-hPa member-mean u/v only after compatible fields are retrieved.",
+    wind="Not installed: the retained archive has 10 m wind, while the planned product is 850 hPa.",
     climatology="Matching GloSea6 hindcast/model climate",
     climatology_definition=(
         "GloSea6 uses a forecast and hindcast ensemble for calibration and skill assessment. "
         "Record its model configuration, reference years, issue date, lead, and calendar month "
-        "from the enabled delivery metadata."
+        "from the retained delivery metadata before deriving anomalies."
     ),
     available_variables=[
-        "Planned: 2 m temperature anomaly",
-        "Planned: precipitation anomaly",
-        "Planned: 850 hPa zonal and meridional wind",
+        "2 m temperature mean forecast",
+        "precipitation-rate mean forecast",
+        "retained 10 m u/v wind members (not rendered)",
     ],
-    status="Not enabled: confirm C3S or Met Office real-time and hindcast access before retrieval",
+    status="Latest retained July 2026 monthly forecast is available for North America",
     member_treatment=(
-        "No maps are installed. The adapter will retain the provider's lagged ensemble and "
-        "matched hindcast context before producing a derived map."
+        "Forecast maps are arithmetic means of retained monthly members. Anomaly, probability, "
+        "agreement, and wind products remain unavailable until matched hindcast data are used."
     ),
 )
 
