@@ -108,9 +108,10 @@ def test_seas5_member_anomalies_use_cds_model_climate_and_units(tmp_path) -> Non
     assert v.values.tolist() == [[[[2.0]]], [[[4.0]]]]
 
 
-def test_seas5_uses_previous_month_before_the_sixth_release_day() -> None:
+def test_seas5_uses_previous_month_before_the_common_c3s_release_day() -> None:
     assert _latest_initialization(datetime(2026, 8, 2, tzinfo=UTC)).strftime("%Y-%m") == "2026-07"
-    assert _latest_initialization(datetime(2026, 8, 6, tzinfo=UTC)).strftime("%Y-%m") == "2026-08"
+    assert _latest_initialization(datetime(2026, 8, 9, tzinfo=UTC)).strftime("%Y-%m") == "2026-07"
+    assert _latest_initialization(datetime(2026, 8, 10, tzinfo=UTC)).strftime("%Y-%m") == "2026-08"
 
 
 def test_multisystem_runs_use_source_specific_ids() -> None:
