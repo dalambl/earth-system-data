@@ -1,73 +1,125 @@
 # Climate Outlook
 
-Research tooling for ingesting NOAA, ECMWF, and other numerical weather
-prediction products, aggregating forecasts to target regions, and publishing
-signals for hydrology and energy-demand analysis.
+Climate Outlook
+turns public numerical weather prediction products into comparable monthly maps
+for North America through 60°N, including southern and central Canada.
 
-This is an experimental application, not a library. The package is intentionally
-small while the data and model interfaces are being established.
+It currently refreshes and displays:
 
-## Setup
+- **NOAA CFSv2 E3** monthly 2 m temperature and precipitation anomalies, plus
+  CPC's published next-month below/near/above-normal probabilities.
+- **ECMWF SEAS5** monthly temperature and precipitation anomalies from the
+  Copernicus Climate Data Store (CDS), together with member probability and
+  agreement maps and a 10 m member-mean wind overlay when CDS credentials are
+  available.
 
-Install [uv](https://docs.astral.sh/uv/), then create the environment and install
-the locked dependencies:
+The source catalogue also records the planned ECMWF extended-range and Met
+Office GloSea6 integrations. Their maps remain unavailable until their
+respective real-time and hindcast access routes are configured.
+
+## What the maps mean
+
+An anomaly is a departure from that provider's own model climatology. It is not
+necessarily a departure from observed weather normals, and values from
+different providers should be compared with that distinction in mind.
+
+Every forecast view keeps its issue month and valid month separate. A member
+agreement map is an uncalibrated concentration signal, not a probability. Wind
+arrows point toward the direction air is flowing and show the 10 m ensemble-mean
+wind anomaly, not the meteorological direction *from* or an 850-hPa wind.
+
+## Run it locally
+
+Install [uv](https://docs.astral.sh/uv/), then install the locked environment:
 
 ```bash
 uv sync
 ```
 
-Run the checks:
-
-```bash
-uv run ruff format --check
-uv run ruff check
-uv run ty check
-uv run pytest
-```
-
-Run the package entrypoint:
-
-```bash
-uv run climate-outlook
-```
-
-Pull requests and pushes to `main` run the same checks in GitHub Actions via
-`.github/workflows/ci.yml`: locked dependency installation, formatting, lint,
-type checking, tests, and geospatial/NWP import smoke tests.
-
-Add a runtime or development dependency with `uv add` or `uv add --dev`.
-
-## Local forecast site
-
-Refresh the latest local CFSv2 artifacts, then serve the browser site on your
-machine:
+Refresh available forecasts and start the local site:
 
 ```bash
 uv run refresh-forecasts
 uv run forecast-site
 ```
 
-Open the localhost URL printed by `forecast-site`. It automatically chooses an
-available port; use `uv run forecast-site --port 8765` to choose one yourself.
-The refresh downloads the latest CPC CFSv2 E3 monthly anomaly fields into
-Git-ignored `data/`, writes a per-run Zarr store, and creates static CONUS maps.
-With local CDS credentials in `~/.cdsapirc`, the same refresh also retrieves the
-latest ECMWF SEAS5 postprocessed member anomalies. It renders anomaly maps plus
-member probabilities and agreement relative to ECMWF's native model climate.
+Open the `http://127.0.0.1:...` address printed by the server. The Forecasts
+tab compares sources for a variable, month, and map view; the Sources tab
+records the data source, climatology, resolution, ensemble treatment, and map
+construction for each provider.
 
-## Installed data stack
+The first command downloads current CFSv2 products automatically. To include
+SEAS5, create a CDS account, accept the relevant dataset terms, and configure
+your CDS API credentials in `~/.cdsapirc` before refreshing. You can set the
+server port explicitly with `uv run forecast-site --port 8765`.
 
-- Vector data and coordinate systems: GeoPandas, Shapely, PyProj, and Pyogrio
-- Raster data: Rasterio and rioxarray
-- Weather formats: xarray, NetCDF4, cfgrib, and the bundled ecCodes runtime
-- Seasonal data access: CDS API client (`cdsapi`)
-- Large datasets: Dask arrays and Zarr
-- Meteorological and regional analysis: MetPy and regionmask
-- Map diagnostics: Cartopy and Matplotlib
+## Data flow
 
-## Layout
+```text
+NOAA CPC / ECMWF CDS
+          │
+          ▼
+   local raw downloads
+          │
+          ▼
+normalized per-run Zarr data
+          │
+          ▼
+North American map images + catalog.json
+          │
+          ▼
+local static forecast site
+```
 
-- `src/climate_outlook/`: installable package and model code
-- `tests/`: automated tests
-- `notes/`: experiment and design notes
-- `data/`: local source data (ignored by Git)
+All downloaded and generated forecast files live under `data/`, which is
+ignored by Git. Running `forecast-site` before a refresh still starts the site,
+but it will have no forecast maps to show.
+
+## Development
+
+Run the full local check suite with:
+
+```bash
+uv sync --locked --dev
+uv run ruff format --check
+uv run ruff check
+uv run ty check
+uv run pytest
+```
+
+Useful commands:
+
+```bash
+uv run climate-outlook       # package entrypoint
+uv run refresh-forecasts     # download, normalize, and render forecasts
+uv run forecast-site         # serve the generated local catalog
+uv run prepare-public-site   # copy catalogued public assets into data/public
+```
+
+## Publication
+
+`.github/workflows/publish-cloudflare-worker.yml` is a manually triggered
+Cloudflare Workers Static Assets publication workflow. It refreshes forecasts, prepares only
+the catalogued static assets, rejects stale or non-catalogued output before
+deployment, and deploys with runtime-only GitHub secrets.
+Before enabling it, configure `CDSAPI_URL`, `CDSAPI_KEY`,
+`CLOUDFLARE_API_TOKEN`, and `CLOUDFLARE_ACCOUNT_ID`. The token needs
+**Account → Workers Scripts → Edit** for the account that owns the
+`climate-outlook` Worker. Raw downloads, normalized Zarr stores, manifests,
+and credentials are never published.
+
+## Repository layout
+
+- `src/climate_outlook/` — forecast-source adapters, normalization, rendering,
+  catalog generation, and local site assets
+- `tests/` — automated checks for the data and catalog contracts
+- `notes/` — experiment records, source research, and implementation decisions
+- `data/` — local source files and generated forecast artifacts (ignored by Git)
+
+## Status and direction
+
+The present product is deliberately local-first: a reproducible North American
+view of available CFSv2 and SEAS5 seasonal guidance. The running implementation
+checklist and remaining source-access, historical, composite, and publication
+work are in
+[notes/overview.md](notes/overview.md).

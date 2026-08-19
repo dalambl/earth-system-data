@@ -1,76 +1,177 @@
 :root {
-  color: #18232d;
-  background: #f5f6f2;
-  font-family: ui-sans-serif, system-ui, sans-serif;
+  color: #202122;
+  background: #ffffff;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 }
 
 * { box-sizing: border-box; }
 
 body { margin: 0; }
 
-header {
-  align-items: center;
-  background: #18232d;
-  display: flex;
-  justify-content: space-between;
-  padding: 1rem max(1.5rem, calc((100vw - 1440px) / 2));
+a { color: #3366cc; }
+
+a:hover { color: #2a4b8d; }
+
+a:focus-visible, select:focus-visible {
+  outline: 2px solid #36c;
+  outline-offset: 2px;
 }
 
-a { color: #0d6574; }
+header {
+  align-items: center;
+  background: #ffffff;
+  border-bottom: 1px solid #c8ccd1;
+  display: flex;
+  justify-content: space-between;
+  margin: 0 auto;
+  padding: 0.9rem max(1.5rem, calc((100vw - 1240px) / 2));
+}
 
-header a { color: #e9f1ee; text-decoration: none; }
+header a { color: #202122; text-decoration: none; }
 
 header nav { display: flex; gap: 1.25rem; }
 
-header .selected { border-bottom: 2px solid #b9ddce; padding-bottom: 0.25rem; }
+header nav a { font-size: 0.95rem; padding: 0.35rem 0; }
 
-.brand { font-size: 1.1rem; font-weight: 700; letter-spacing: 0.02em; }
+header nav a:hover { color: #3366cc; }
 
-main { margin: 0 auto; max-width: 1440px; padding: 3rem 1.5rem 5rem; }
+header .selected { border-bottom: 2px solid #202122; font-weight: 600; }
 
-.intro { max-width: 48rem; }
+.brand {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
 
-h1 { font-size: clamp(2rem, 4vw, 3.6rem); letter-spacing: -0.04em; margin: 0.15rem 0 0.75rem; }
+main { margin: 0 auto; max-width: 1240px; padding: 2.5rem 1.5rem 5rem; }
 
-h2 { margin: 0.2rem 0 0.8rem; }
+.intro { max-width: 45rem; }
 
-.eyebrow { color: #58706e; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.09em; margin: 0; text-transform: uppercase; }
+h1, h2 {
+  color: #202122;
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 400;
+}
 
-.subnav { display: flex; flex-wrap: wrap; gap: 0.45rem; margin: 2rem 0 0.75rem; }
+h1 {
+  font-size: clamp(2rem, 4vw, 3.2rem);
+  letter-spacing: -0.035em;
+  line-height: 1.08;
+  margin: 0.25rem 0 0.65rem;
+}
 
-.subnav a, .subnav span { border: 1px solid #b7c4c0; border-radius: 999px; color: #284240; padding: 0.4rem 0.75rem; text-decoration: none; }
+h2 { font-size: 1.45rem; line-height: 1.2; margin: 0.2rem 0 0.8rem; }
 
-.subnav .selected { background: #1f5d5c; border-color: #1f5d5c; color: white; }
+p { line-height: 1.55; }
 
-.subnav .disabled { color: #83908d; }
+.eyebrow {
+  color: #54595d;
+  font-size: 0.77rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  margin: 0;
+  text-transform: uppercase;
+}
 
-.months { margin-top: 0.75rem; }
+.subnav {
+  align-items: center;
+  background: #f8f9fa;
+  border: 1px solid #eaecf0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1rem;
+  padding: 0.9rem 1rem 1rem;
+}
 
-.map-grid, .source-grid { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); margin-top: 1.5rem; }
+.subnav:first-of-type { margin-top: 2rem; }
 
-.map-card, .source-card { background: white; border: 1px solid #d5ddda; border-radius: 0.5rem; padding: 1.25rem; }
+.subnav > a, .subnav > span, .subnav > select {
+  background: #ffffff;
+  border: 1px solid #a2a9b1;
+  border-radius: 2px;
+  color: #202122;
+  font: inherit;
+  line-height: 1.25;
+  padding: 0.4rem 0.7rem;
+  text-decoration: none;
+}
 
-.map-card.unavailable { background: #f0f2ef; border-style: dashed; }
+.subnav > a:hover { background: #eaecf0; color: #202122; }
+
+.subnav .selected {
+  background: #3366cc;
+  border-color: #3366cc;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.subnav .selected:hover { background: #2a4b8d; color: #ffffff; }
+
+.months select ~ a { display: none; }
+
+.control-label {
+  display: flex;
+  flex-basis: 100%;
+  flex-direction: column;
+  gap: 0.15rem;
+  margin-bottom: 0.2rem;
+}
+
+.control-label strong { color: #202122; font-size: 0.9rem; }
+
+.control-label span { color: #54595d; font-size: 0.88rem; line-height: 1.4; max-width: 60rem; }
+
+.subnav[aria-label="Forecast view"]::before {
+  color: #202122;
+  content: "Map view";
+  flex-basis: 100%;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.map-grid, .source-grid { display: grid; gap: 1.25rem; margin-top: 1.5rem; }
+
+.map-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+.source-grid { grid-template-columns: minmax(0, 1fr); }
+
+.map-card, .source-card {
+  background: #ffffff;
+  border: 1px solid #c8ccd1;
+  border-top: 3px solid #54595d;
+  padding: 1.2rem;
+}
+
+.map-card.unavailable { background: #f8f9fa; border-top-color: #a2a9b1; }
 
 .map-card img { display: block; height: auto; margin: 1rem 0; width: 100%; }
 
-.map-card p, .source-card p { line-height: 1.5; }
+.map-card p, .source-card p { margin: 0.65rem 0; }
 
-.source-card { max-width: 48rem; }
+.source-card { max-width: none; }
 
-dl { display: grid; grid-template-columns: minmax(8rem, 11rem) 1fr; gap: 0.5rem 1rem; line-height: 1.4; }
+dl { display: grid; gap: 0.55rem 1rem; grid-template-columns: minmax(9rem, 13rem) 1fr; line-height: 1.45; }
 
-dt { color: #58706e; font-weight: 700; }
+dt { color: #54595d; font-weight: 700; }
 
 dd { margin: 0; }
 
-.links { display: flex; gap: 1rem; }
+.links { display: flex; flex-wrap: wrap; gap: 1rem; }
 
-.muted, .empty { color: #58706e; font-size: 0.9rem; }
+.muted, .empty { color: #54595d; font-size: 0.9rem; }
+
+@media (max-width: 850px) {
+  .map-grid { grid-template-columns: minmax(0, 1fr); }
+}
 
 @media (max-width: 600px) {
-  header { align-items: flex-start; flex-direction: column; gap: 1rem; }
-  main { padding: 2rem 1rem; }
+  header { align-items: flex-start; flex-direction: column; gap: 0.65rem; }
+  header nav { gap: 1rem; }
+  main { padding: 2rem 1rem 3rem; }
+  .subnav { align-items: stretch; }
+  .subnav > a, .subnav > select { text-align: left; width: 100%; }
   dl { grid-template-columns: 1fr; gap: 0.2rem; }
   dd { margin-bottom: 0.7rem; }
 }

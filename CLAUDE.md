@@ -103,9 +103,12 @@ When your task is complete:
 3. Merge your branch: `git merge --no-ff <branch-name>`
 4. Clean up: `git worktree remove <path>`
 
-
 ## Answering style
 
-Lead with the answer. Include only the detail needed to understand or act on it — skip the derivation, the alternatives considered, and the recap of what was asked. Offer to expand if more context would help.
+Before you start answering my question or creating a plan, ask me questions to clarify anything that is not clear to you. Then lead with the answer. Include only the detail needed to understand or act on it — skip the derivation, the alternatives considered, and the recap of what was asked. Offer to expand if more context would help.
 
 This applies to chat replies, not to notes files (see "Structured Notes"), which should stay complete enough to reconstruct an experiment.
+
+## Evaluation
+
+When you add a new weather source, plot the forecasts and look for inconsistencies with other forecasts. For example, are the probabilities defined in the same way, are the values within reasonable reaches? Are there values missing?
