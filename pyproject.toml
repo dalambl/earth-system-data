@@ -5,6 +5,7 @@ description = "Data pipelines and weather models for seasonal and long-range for
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
+    "boto3>=1.43.75",
     "cartopy>=0.25.0",
     "cdsapi>=0.7.7",
     "cfgrib>=0.9.15.1",
@@ -37,6 +38,7 @@ forecast-site = "climate_outlook.site:main"
 prepare-public-site = "climate_outlook.publish:main"
 archive-glosea-history = "climate_outlook.glosea:main"
 archive-seasonal-history = "climate_outlook.seasonal_history:main"
+sync-forecast-archive = "climate_outlook.archive_sync:main"
 
 [dependency-groups]
 dev = [
