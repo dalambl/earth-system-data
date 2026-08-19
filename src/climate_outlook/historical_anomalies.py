@@ -5,7 +5,7 @@ from pathlib import Path
 
 from climate_outlook.archive import ArchiveChunk, complete_chunk, load_archive_state
 from climate_outlook.catalog import load_catalog, write_catalog
-from climate_outlook.regions import NORTH_AMERICA
+from climate_outlook.regions import EUROPE, NORTH_AMERICA, Region
 from climate_outlook.seas5 import (
     refresh_initialization,
 )
@@ -16,12 +16,14 @@ from climate_outlook.seasonal_history import (
 )
 
 
-def _chunk(source_id: str, initialization: str) -> ArchiveChunk:
+def _chunk(source_id: str, initialization: str, region: Region) -> ArchiveChunk:
     return ArchiveChunk(
         source_id=source_id,
         kind="realtime",
         initialization=f"{initialization}-01",
-        variable="anomaly-members",
+        variable=(
+            "anomaly-members" if region is NORTH_AMERICA else f"{region.id.value}-anomaly-members"
+        ),
     )
 
 
@@ -30,15 +32,17 @@ def archive_anomalies(data_dir: Path, start: str, end: str, source_ids: list[str
     for source_id in source_ids:
         source = SOURCES[source_id]
         state = load_archive_state(data_dir, source_id)
-        for initialization in initializations(start, end):
-            artifacts.extend(
-                refresh_initialization(data_dir, initialization, source, NORTH_AMERICA)
-            )
-            run_id = f"{source.id}-{initialization:%Y%m}"
-            if _chunk(source_id, initialization.strftime("%Y-%m")).key not in state.completed:
+        for region in [NORTH_AMERICA, EUROPE]:
+            for initialization in initializations(start, end):
+                chunk = _chunk(source_id, initialization.strftime("%Y-%m"), region)
+                if chunk.key in state.completed:
+                    continue
+                artifacts.extend(refresh_initialization(data_dir, initialization, source, region))
+                suffix = "" if region is NORTH_AMERICA else f"-{region.id.value}"
+                run_id = f"{source.id}-{initialization:%Y%m}{suffix}"
                 complete_chunk(
                     data_dir,
-                    _chunk(source_id, initialization.strftime("%Y-%m")),
+                    chunk,
                     [
                         data_dir / "raw" / source.id / run_id / "manifest.json",
                         data_dir / "normalized" / source.id / f"{run_id}.zarr" / "zarr.json",

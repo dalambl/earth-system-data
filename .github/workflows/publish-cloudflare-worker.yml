@@ -14,7 +14,7 @@ jobs:
   publish:
     name: Refresh and publish validated maps
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 180
     environment: production
     env:
       UV_PYTHON: "3.13"
@@ -27,6 +27,17 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - uses: actions/cache/restore@v4
+        with:
+          path: |
+            data/raw
+            data/normalized
+            data/rendered
+            data/state
+          key: forecast-data-${{ runner.os }}-${{ github.run_id }}
+          restore-keys: |
+            forecast-data-${{ runner.os }}-
+
       - uses: astral-sh/setup-uv@08807647e7069bb48b6ef5acd8ec9567f424441b # v8.1.0
         with:
           version: "0.10.9"
@@ -34,6 +45,16 @@ jobs:
 
       - run: uv python install 3.13
       - run: uv sync --locked --dev
+      - run: uv run archive-seasonal-history --start 2026-01
+      - run: uv run archive-seasonal-anomalies --start 2026-01
       - run: uv run refresh-forecasts
       - run: uv run prepare-public-site
+      - uses: actions/cache/save@v4
+        with:
+          path: |
+            data/raw
+            data/normalized
+            data/rendered
+            data/state
+          key: forecast-data-${{ runner.os }}-${{ github.run_id }}
       - run: npx --yes wrangler@4 deploy --assets data/public --name "$CF_WORKER_NAME" --compatibility-date 2026-08-05

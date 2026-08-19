@@ -8,7 +8,7 @@ import pandas as pd
 import xarray as xr
 
 from climate_outlook.catalog import load_catalog, write_catalog
-from climate_outlook.models import ForecastVariable, ForecastView, MapArtifact
+from climate_outlook.models import ForecastRegion, ForecastVariable, ForecastView, MapArtifact
 from climate_outlook.render import RenderMetadata, render_forecast
 from climate_outlook.seas5 import DWD_SOURCE, METEO_FRANCE_SOURCE, SEAS5_SOURCE
 
@@ -22,7 +22,7 @@ class ArchivedSource:
 
 
 SOURCES = [
-    ArchivedSource(source.id, source.name, f"{source.id}-*-system{source.system}.zarr")
+    ArchivedSource(source.id, source.name, f"{source.id}-*-system{source.system}*.zarr")
     for source in [SEAS5_SOURCE, METEO_FRANCE_SOURCE, DWD_SOURCE]
 ]
 SOURCES.append(
@@ -62,6 +62,10 @@ def _forecast_values(dataset: xr.Dataset, variable: ForecastVariable) -> xr.Data
     return values
 
 
+def _region(path: Path) -> ForecastRegion:
+    return ForecastRegion.EUROPE if path.stem.endswith("-europe") else ForecastRegion.NORTH_AMERICA
+
+
 def archive_artifacts(data_dir: Path) -> list[MapArtifact]:
     artifacts: list[MapArtifact] = []
     for source in SOURCES:
@@ -70,6 +74,7 @@ def archive_artifacts(data_dir: Path) -> list[MapArtifact]:
         if source.latest_only:
             paths = paths[-1:]
         for path in paths:
+            region = _region(path)
             with xr.open_zarr(path) as dataset:
                 initialization = dataset.attrs["initialization"]
                 issue_month = pd.Timestamp(initialization).strftime("%Y-%m")
@@ -82,6 +87,11 @@ def archive_artifacts(data_dir: Path) -> list[MapArtifact]:
                         )
                         relative_path = (
                             Path("maps")
+                            / (
+                                Path()
+                                if region is ForecastRegion.NORTH_AMERICA
+                                else Path(region.value)
+                            )
                             / variable.value
                             / ForecastView.FORECAST.value
                             / issue_month
@@ -96,11 +106,13 @@ def archive_artifacts(data_dir: Path) -> list[MapArtifact]:
                                 source_name=source.name,
                                 initialization=initialization,
                                 climatology="Not applicable: absolute forecast values",
+                                region=region,
                             ),
                         )
                         artifacts.append(
                             MapArtifact(
                                 source_id=source.id,
+                                region=region,
                                 variable=variable,
                                 view=ForecastView.FORECAST,
                                 issue_month=issue_month,

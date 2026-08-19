@@ -1,11 +1,12 @@
 from datetime import datetime
+from pathlib import Path
 
 import numpy as np
 import pytest
 import xarray as xr
 
-from climate_outlook.archive_dashboard import _forecast_values
-from climate_outlook.models import ForecastVariable
+from climate_outlook.archive_dashboard import _forecast_values, _region
+from climate_outlook.models import ForecastRegion, ForecastVariable
 
 
 def test_archive_forecast_values_are_member_means_with_display_units() -> None:
@@ -62,3 +63,8 @@ def test_archive_forecast_values_support_glosea_indexing_time() -> None:
 
     assert temperature.valid_month.dt.strftime("%Y-%m").item() == "2026-08"
     assert temperature.values.item() == 1.0
+
+
+def test_archive_forecast_region_comes_from_the_retained_run_name() -> None:
+    assert _region(Path("ecmwf-seas5-202608-system51.zarr")) is ForecastRegion.NORTH_AMERICA
+    assert _region(Path("ecmwf-seas5-202608-system51-europe.zarr")) is ForecastRegion.EUROPE

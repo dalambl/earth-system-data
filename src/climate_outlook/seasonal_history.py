@@ -17,10 +17,10 @@ from climate_outlook.archive import (
     load_archive_state,
 )
 from climate_outlook.provenance import write_run_manifest
+from climate_outlook.regions import EUROPE, NORTH_AMERICA, Region
 from climate_outlook.seas5 import DWD_SOURCE, METEO_FRANCE_SOURCE, SEAS5_SOURCE, SeasonalSource
 
 DATASET = "seasonal-monthly-single-levels"
-AREA = [60, -150, 15, -45]
 VARIABLES = [
     "2m_temperature",
     "total_precipitation",
@@ -44,11 +44,16 @@ def initializations(start: str, end: str) -> list[pd.Timestamp]:
     return list(pd.date_range(first, last, freq="MS"))
 
 
-def _run_id(source: SeasonalSource, initialization: pd.Timestamp) -> str:
-    return f"{source.id}-{initialization:%Y%m}-system{source.system}"
+def _run_id(
+    source: SeasonalSource, initialization: pd.Timestamp, region: Region = NORTH_AMERICA
+) -> str:
+    suffix = "" if region is NORTH_AMERICA else f"-{region.id.value}"
+    return f"{source.id}-{initialization:%Y%m}-system{source.system}{suffix}"
 
 
-def _request(source: SeasonalSource, initialization: pd.Timestamp) -> dict[str, object]:
+def _request(
+    source: SeasonalSource, initialization: pd.Timestamp, region: Region = NORTH_AMERICA
+) -> dict[str, object]:
     return {
         "originating_centre": source.originating_centre,
         "system": source.system,
@@ -57,24 +62,30 @@ def _request(source: SeasonalSource, initialization: pd.Timestamp) -> dict[str, 
         "year": [f"{initialization:%Y}"],
         "month": [f"{initialization:%m}"],
         "leadtime_month": ["1", "2", "3", "4", "5", "6"],
-        "area": AREA,
+        "area": region.cds_area,
         "data_format": "netcdf",
     }
 
 
-def _chunk(source: SeasonalSource, initialization: pd.Timestamp) -> ArchiveChunk:
+def _chunk(
+    source: SeasonalSource, initialization: pd.Timestamp, region: Region = NORTH_AMERICA
+) -> ArchiveChunk:
     return ArchiveChunk(
         source_id=source.id,
         kind="realtime",
         initialization=f"{initialization:%Y-%m-%d}",
-        variable="monthly-members",
+        variable=(
+            "monthly-members" if region is NORTH_AMERICA else f"{region.id.value}-monthly-members"
+        ),
     )
 
 
-def _raw_run_dir(data_dir: Path, source: SeasonalSource, initialization: pd.Timestamp) -> Path:
-    run_dir = data_dir / "raw" / source.id / _run_id(source, initialization)
+def _raw_run_dir(
+    data_dir: Path, source: SeasonalSource, initialization: pd.Timestamp, region: Region
+) -> Path:
+    run_dir = data_dir / "raw" / source.id / _run_id(source, initialization, region)
     output = run_dir / "monthly-members.nc"
-    request = _request(source, initialization)
+    request = _request(source, initialization, region)
     request_path = run_dir / "request.json"
     previous_request = json.loads(request_path.read_text()) if request_path.exists() else None
     run_dir.mkdir(parents=True, exist_ok=True)
@@ -87,7 +98,11 @@ def _raw_run_dir(data_dir: Path, source: SeasonalSource, initialization: pd.Time
 
 
 def _normalize(
-    data_dir: Path, source: SeasonalSource, initialization: pd.Timestamp, run_dir: Path
+    data_dir: Path,
+    source: SeasonalSource,
+    initialization: pd.Timestamp,
+    run_dir: Path,
+    region: Region,
 ) -> Path:
     with xr.open_dataset(run_dir / "monthly-members.nc") as raw:
         dataset = raw.load()
@@ -100,6 +115,7 @@ def _normalize(
         "source": source.name,
         "run_id": run_dir.name,
         "initialization": f"{initialization:%Y-%m-%d}",
+        "region": region.id.value,
         "system": source.system,
         "retrieved_at": datetime.now(UTC).isoformat(),
     }
@@ -110,21 +126,24 @@ def _normalize(
 
 
 def archive_initialization(
-    data_dir: Path, source: SeasonalSource, initialization: pd.Timestamp
+    data_dir: Path,
+    source: SeasonalSource,
+    initialization: pd.Timestamp,
+    region: Region = NORTH_AMERICA,
 ) -> tuple[Path, Path]:
-    run_dir = _raw_run_dir(data_dir, source, initialization)
-    normalized = _normalize(data_dir, source, initialization, run_dir)
+    run_dir = _raw_run_dir(data_dir, source, initialization, region)
+    normalized = _normalize(data_dir, source, initialization, run_dir, region)
     write_run_manifest(
         run_dir,
         source_id=source.id,
         run_id=run_dir.name,
         initialization=f"{initialization:%Y-%m-%d}",
         climatology="Not derived: source-native monthly forecast fields",
-        request=_request(source, initialization),
+        request=_request(source, initialization, region),
     )
     complete_chunk(
         data_dir,
-        _chunk(source, initialization),
+        _chunk(source, initialization, region),
         [run_dir / "manifest.json", normalized / "zarr.json"],
     )
     return run_dir, normalized
@@ -148,7 +167,12 @@ def main() -> None:
     for source_id in args.sources:
         source = SOURCES[source_id]
         state = load_archive_state(args.data_dir, source.id)
-        pending = [month for month in months if _chunk(source, month).key not in state.completed]
+        pending = [
+            (month, region)
+            for region in [NORTH_AMERICA, EUROPE]
+            for month in months
+            if _chunk(source, month, region).key not in state.completed
+        ]
         raw_directory = args.data_dir / "raw" / source.id
         known_sizes = [
             path.stat().st_size
@@ -158,12 +182,14 @@ def main() -> None:
         average_bytes = sum(known_sizes) // len(known_sizes) if known_sizes else 0
         estimate = estimate_download([average_bytes] * len(pending))
         print(
-            f"{source.name}: selected {len(months)} monthly runs; {len(pending)} pending; "
+            f"{source.name}: selected {len(months)} monthly runs in two regions; {len(pending)} pending; "
             f"estimated raw download {estimate.bytes} bytes from {len(known_sizes)} local sample(s)"
         )
         if not args.dry_run:
-            for index, initialization in enumerate(pending, start=1):
-                run_dir, normalized = archive_initialization(args.data_dir, source, initialization)
+            for index, (initialization, region) in enumerate(pending, start=1):
+                run_dir, normalized = archive_initialization(
+                    args.data_dir, source, initialization, region
+                )
                 print(
                     f"[{index}/{len(pending)}] Archived {run_dir.name} -> {normalized}", flush=True
                 )

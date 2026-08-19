@@ -6,6 +6,13 @@ target regions, and producing signals for hydrology and energy-demand work.
 
 ## Current status
 
+**2026-08-19** — Forecast publication now restores and saves retained data
+between workflow runs, archives January 2026 onward C3S Zarrs for North America
+and Europe, and renders their absolute member means as Mean forecast maps.
+The dashboard has verified July and August issue choices for all three active
+C3S sources, while CFSv2 retains its current rolling products between prior
+month-boundary snapshots.
+
 **2026-08-19** — Downloaded and rendered the August 2026 C3S member products
 for ECMWF SEAS5, Météo-France System 9, and DWD GCFS System 22 across North
 America and Europe. The local catalogue now contains 316 verified map artifacts
@@ -175,3 +182,4 @@ CONUS monthly maps, and serves the two-tab site.
 | [030](030-august-source-availability.md) | August source availability | Verified CFSv2 August maps, confirmed the C3S August release is not yet published, made the dashboard distinguish provider publication lag from a missing local map, and aligned live refresh with the common 10th-of-month C3S boundary. |
 | [031](031-glosea6-forecast-dashboard.md) | GloSea6 forecast dashboard | Registered the latest retained GloSea6 monthly members in the forecast renderer and exposed absolute North America mean forecasts. |
 | [032](032-august-forecast-refresh.md) | August forecast refresh | Downloaded and verified August C3S maps across both regions, retained CFSv2 maps between snapshots, and rebuilt incompatible local catalogue caches. |
+| [033](033-persistent-forecast-history.md) | Persistent forecast history | Preserves regional C3S Zarr histories across publications, renders all active sources' mean forecasts, and retains current CFSv2 rolling products. |

@@ -53,11 +53,6 @@ def _download(url: str, output: Path) -> None:
     output.write_bytes(response.content)
 
 
-def _latest_retained_run(data_dir: Path, prefix: str) -> Path | None:
-    runs = sorted((data_dir / "raw" / "cfsv2").glob(f"{prefix}-*"))
-    return runs[-1] if runs else None
-
-
 def _raw_run_dir(data_dir: Path) -> Path | None:
     staging = data_dir / "raw" / "cfsv2" / ".staging"
     temperature = staging / "glbT2mMon.nc"
@@ -65,9 +60,6 @@ def _raw_run_dir(data_dir: Path) -> Path | None:
     with xr.open_dataset(temperature) as dataset:
         initialization = dataset.anom.attrs["initial_time"]
         run_id = _run_id(initialization)
-    if not _is_month_start(initialization):
-        shutil.rmtree(staging)
-        return _latest_retained_run(data_dir, "cfsv2-e3")
     run_dir = data_dir / "raw" / "cfsv2" / run_id
     if not run_dir.exists():
         run_dir.mkdir(parents=True)
@@ -97,9 +89,6 @@ def _probability_run_dir(data_dir: Path) -> Path | None:
     with xr.open_dataset(temperature) as dataset:
         initial_time = dataset.proba.attrs["initial_time"]
         valid_month = dataset.proba.time.dt.strftime("%Y%m").item()
-    if not _is_month_start(initial_time):
-        shutil.rmtree(staging)
-        return _latest_retained_run(data_dir, "cfsv2-monthly")
     run_dir = data_dir / "raw" / "cfsv2" / f"cfsv2-monthly-{initial_time}-{valid_month}"
     if not run_dir.exists():
         run_dir.mkdir(parents=True)
