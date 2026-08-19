@@ -4,6 +4,8 @@ import json
 from datetime import UTC, datetime
 from pathlib import Path
 
+from pydantic import ValidationError
+
 from climate_outlook.models import ForecastCatalog, MapArtifact
 from climate_outlook.sources import source_profiles
 
@@ -18,7 +20,12 @@ def load_catalog(data_dir: Path) -> ForecastCatalog:
         return ForecastCatalog(
             generated_at=datetime.now(UTC), sources=source_profiles(), artifacts=[]
         )
-    return ForecastCatalog.model_validate_json(path.read_text())
+    try:
+        return ForecastCatalog.model_validate_json(path.read_text())
+    except ValidationError:
+        return ForecastCatalog(
+            generated_at=datetime.now(UTC), sources=source_profiles(), artifacts=[]
+        )
 
 
 def write_catalog(data_dir: Path, artifacts: list[MapArtifact]) -> ForecastCatalog:

@@ -5,7 +5,7 @@ import numpy as np
 import pytest
 import xarray as xr
 
-from climate_outlook.catalog import load_catalog, write_catalog
+from climate_outlook.catalog import catalog_path, load_catalog, write_catalog
 from climate_outlook.cfsv2 import _probability, _run_id
 from climate_outlook.composite import combine_mean_anomalies
 from climate_outlook.models import ForecastRegion, ForecastVariable, ForecastView, MapArtifact
@@ -158,6 +158,15 @@ def test_catalog_persists_map_artifacts_and_source_profiles(tmp_path) -> None:
     assert all(source.climatology_definition for source in catalog.sources)
     assert catalog.artifacts[0].region is ForecastRegion.NORTH_AMERICA
     assert load_catalog(tmp_path).artifacts == [artifact]
+
+
+def test_catalog_ignores_artifacts_from_an_incompatible_schema(tmp_path) -> None:
+    catalog_path(tmp_path).parent.mkdir(parents=True)
+    catalog_path(tmp_path).write_text(
+        '{"generated_at": "2026-08-01T00:00:00Z", "sources": [], "artifacts": []}'
+    )
+
+    assert load_catalog(tmp_path).artifacts == []
 
 
 def test_run_manifest_records_request_and_file_checksum(tmp_path) -> None:

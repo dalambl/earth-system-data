@@ -6,6 +6,12 @@ target regions, and producing signals for hydrology and energy-demand work.
 
 ## Current status
 
+**2026-08-19** — Downloaded and rendered the August 2026 C3S member products
+for ECMWF SEAS5, Météo-France System 9, and DWD GCFS System 22 across North
+America and Europe. The local catalogue now contains 288 verified map artifacts
+covering September 2026 through February 2027. A pre-issue-month catalogue is
+now safely discarded and rebuilt during refresh rather than blocking it.
+
 **2026-08-05** — The dashboard now renders the latest retained GloSea6
 absolute member-mean forecasts for North America. Provider-matched hindcast
 data is still required before publishing GloSea anomaly, probability, or
@@ -166,3 +172,4 @@ CONUS monthly maps, and serves the two-tab site.
 | [029](029-website-design-refresh.md) | Website design refresh | Applied a clean editorial visual system to the local dashboard and verified desktop and mobile forecast/source views in a browser. |
 | [030](030-august-source-availability.md) | August source availability | Verified CFSv2 August maps, confirmed the C3S August release is not yet published, made the dashboard distinguish provider publication lag from a missing local map, and aligned live refresh with the common 10th-of-month C3S boundary. |
 | [031](031-glosea6-forecast-dashboard.md) | GloSea6 forecast dashboard | Registered the latest retained GloSea6 monthly members in the forecast renderer and exposed absolute North America mean forecasts. |
+| [032](032-august-forecast-refresh.md) | August forecast refresh | Downloaded and verified the August C3S forecast maps for all active seasonal providers and regions; refresh now rebuilds an incompatible local catalogue cache. |
