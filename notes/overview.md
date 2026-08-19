@@ -6,17 +6,18 @@ target regions, and producing signals for hydrology and energy-demand work.
 
 ## Current status
 
-**2026-08-19** — The private-R2 archive plan now replaces GitHub Actions cache
-as the durable store for raw forecast files, normalized Zarrs, archive state,
-and rendered retained-map inputs. The browser and public Worker bundle remain
-strictly limited to generated maps and metadata.
+**2026-08-19** — The private-R2 archive integration replaces GitHub Actions
+cache for raw forecast files, normalized Zarrs, archive state, and rendered
+retained-map inputs once the private bucket is seeded. Local refreshes update
+that archive; GitHub Actions only restores rendered maps,
+validates/packages them, and deploys the public bundle. The browser and public
+Worker bundle remain strictly limited to generated maps and metadata.
 
-**2026-08-19** — Forecast publication now restores and saves retained data
-between workflow runs, archives January 2026 onward C3S Zarrs for North America
-and Europe, and renders their absolute member means as Mean forecast maps.
-The dashboard has verified July and August issue choices for all three active
-C3S sources, while CFSv2 retains its current rolling products between prior
-month-boundary snapshots.
+**2026-08-19** — The local forecast archive contains January 2026 onward C3S
+Zarrs for North America and Europe and renders their absolute member means as
+Mean forecast maps. The dashboard has verified July and August issue choices
+for all three active C3S sources, while CFSv2 retains its current rolling
+products between prior month-boundary snapshots.
 
 **2026-08-19** — Downloaded and rendered the August 2026 C3S member products
 for ECMWF SEAS5, Météo-France System 9, and DWD GCFS System 22 across North
@@ -188,4 +189,4 @@ CONUS monthly maps, and serves the two-tab site.
 | [031](031-glosea6-forecast-dashboard.md) | GloSea6 forecast dashboard | Registered the latest retained GloSea6 monthly members in the forecast renderer and exposed absolute North America mean forecasts. |
 | [032](032-august-forecast-refresh.md) | August forecast refresh | Downloaded and verified August C3S maps across both regions, retained CFSv2 maps between snapshots, and rebuilt incompatible local catalogue caches. |
 | [033](033-persistent-forecast-history.md) | Persistent forecast history | Preserves regional C3S Zarr histories across publications, renders all active sources' mean forecasts, and retains current CFSv2 rolling products. |
-| [034](034-private-r2-forecast-archive.md) | Private R2 forecast archive | Defines the durable private R2 archive, S3 sync contract, protected credentials, workflow order, and migration from Actions cache. |
+| [034](034-private-r2-forecast-archive.md) | Private R2 forecast archive | Adds a checksummed S3/R2 archive sync; local refreshes update raw/Zarr/state/rendered data, while Actions restores only rendered maps and deploys the public bundle. |

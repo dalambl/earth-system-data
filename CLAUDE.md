@@ -26,7 +26,8 @@ The runtime environment includes GeoPandas/Shapely/PyProj for vector data,
 Rasterio/rioxarray for rasters, NetCDF4/cfgrib/Zarr/Dask for weather datasets,
 and MetPy/regionmask/Cartopy for meteorological and regional analysis. The
 `eccodeslib` dependency supplies the native ecCodes runtime needed by cfgrib;
-`cdsapi` is available for ECMWF/Copernicus seasonal downloads.
+`cdsapi` is available for ECMWF/Copernicus seasonal downloads; `boto3` is used
+for the private Cloudflare R2 forecast archive.
 
 ### Commit practices
 

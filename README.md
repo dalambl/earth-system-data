@@ -30,3 +30,23 @@ uv run forecast-site
 CFSv2 downloads automatically. C3S sources additionally need accepted CDS
 terms and credentials in `~/.cdsapirc`. Generated data stays in the
 Git-ignored `data/` directory.
+
+## Update the private forecast archive
+
+The production site deployment does not download forecast data. It restores
+only retained rendered maps from private R2, packages them, and deploys only
+the public bundle. To refresh provider data and update the full archive, run
+this locally with `R2_ARCHIVE_ENDPOINT_URL`, `R2_ARCHIVE_ACCESS_KEY_ID`,
+`R2_ARCHIVE_SECRET_ACCESS_KEY`, and `R2_ARCHIVE_BUCKET` configured:
+
+```bash
+uv run sync-forecast-archive pull
+uv run archive-seasonal-history --start 2026-01
+uv run archive-seasonal-anomalies --start 2026-01
+uv run refresh-forecasts
+uv run sync-forecast-archive push
+```
+
+The private bucket stores `data/raw`, `data/normalized`, `data/state`, and
+`data/rendered`. `data/public` is deliberately excluded: it is rebuilt during
+each deployment and is the only data published to the website.
