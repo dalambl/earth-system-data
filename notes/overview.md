@@ -8,9 +8,11 @@ target regions, and producing signals for hydrology and energy-demand work.
 
 **2026-08-19** — Downloaded and rendered the August 2026 C3S member products
 for ECMWF SEAS5, Météo-France System 9, and DWD GCFS System 22 across North
-America and Europe. The local catalogue now contains 288 verified map artifacts
-covering September 2026 through February 2027. A pre-issue-month catalogue is
-now safely discarded and rebuilt during refresh rather than blocking it.
+America and Europe. The local catalogue now contains 316 verified map artifacts
+covering September 2026 through February 2027, including the newest retained
+CFSv2 maps. A pre-issue-month catalogue is now safely discarded and rebuilt
+during refresh rather than blocking it; CFSv2 falls back to its retained run
+between monthly snapshots.
 
 **2026-08-05** — The dashboard now renders the latest retained GloSea6
 absolute member-mean forecasts for North America. Provider-matched hindcast
@@ -172,4 +174,4 @@ CONUS monthly maps, and serves the two-tab site.
 | [029](029-website-design-refresh.md) | Website design refresh | Applied a clean editorial visual system to the local dashboard and verified desktop and mobile forecast/source views in a browser. |
 | [030](030-august-source-availability.md) | August source availability | Verified CFSv2 August maps, confirmed the C3S August release is not yet published, made the dashboard distinguish provider publication lag from a missing local map, and aligned live refresh with the common 10th-of-month C3S boundary. |
 | [031](031-glosea6-forecast-dashboard.md) | GloSea6 forecast dashboard | Registered the latest retained GloSea6 monthly members in the forecast renderer and exposed absolute North America mean forecasts. |
-| [032](032-august-forecast-refresh.md) | August forecast refresh | Downloaded and verified the August C3S forecast maps for all active seasonal providers and regions; refresh now rebuilds an incompatible local catalogue cache. |
+| [032](032-august-forecast-refresh.md) | August forecast refresh | Downloaded and verified August C3S maps across both regions, retained CFSv2 maps between snapshots, and rebuilt incompatible local catalogue caches. |

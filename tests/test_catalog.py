@@ -6,7 +6,7 @@ import pytest
 import xarray as xr
 
 from climate_outlook.catalog import catalog_path, load_catalog, write_catalog
-from climate_outlook.cfsv2 import _probability, _run_id
+from climate_outlook.cfsv2 import _latest_retained_run, _probability, _run_id
 from climate_outlook.composite import combine_mean_anomalies
 from climate_outlook.models import ForecastRegion, ForecastVariable, ForecastView, MapArtifact
 from climate_outlook.provenance import write_run_manifest
@@ -30,6 +30,15 @@ from climate_outlook.site import build_site
 def test_cfsv2_run_id_uses_latest_ensemble_window() -> None:
     assert _run_id("Jul. 21-30 2026") == "cfsv2-e3-20260721-20260730"
     assert _run_id("20260721 - 20260730") == "cfsv2-e3-20260721-20260730"
+
+
+def test_cfsv2_uses_the_latest_retained_run_between_monthly_snapshots(tmp_path) -> None:
+    raw = tmp_path / "raw" / "cfsv2"
+    (raw / "cfsv2-e3-20260721-20260730").mkdir(parents=True)
+    latest = raw / "cfsv2-e3-20260722-20260731"
+    latest.mkdir()
+
+    assert _latest_retained_run(tmp_path, "cfsv2-e3") == latest
 
 
 def test_probability_uses_the_most_likely_cpc_category(tmp_path) -> None:
