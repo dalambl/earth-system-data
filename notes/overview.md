@@ -6,12 +6,12 @@ target regions, and producing signals for hydrology and energy-demand work.
 
 ## Current status
 
-**2026-08-19** — The private-R2 archive integration replaces GitHub Actions
-cache for raw forecast files, normalized Zarrs, archive state, and rendered
-retained-map inputs once the private bucket is seeded. Local refreshes update
-that archive; GitHub Actions only restores rendered maps,
-validates/packages them, and deploys the public bundle. The browser and public
-Worker bundle remain strictly limited to generated maps and metadata.
+**2026-08-20** — The private R2 archive is seeded and has completed its first
+map-only restore/deploy. It replaces GitHub Actions cache for raw forecast
+files, normalized Zarrs, archive state, and rendered retained-map inputs.
+Local refreshes update that archive; GitHub Actions only restores rendered
+maps, validates/packages them, and deploys the public bundle. The browser and
+public Worker bundle remain strictly limited to generated maps and metadata.
 
 **2026-08-19** — The local forecast archive contains January 2026 onward C3S
 Zarrs for North America and Europe and renders their absolute member means as
