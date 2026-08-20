@@ -5,8 +5,8 @@
 Make Cloudflare R2, rather than GitHub Actions cache, the durable private
 archive for raw provider downloads, normalized Zarrs, archive state, and
 rendered local catalogue inputs. GitHub Actions must restore that archive at
-the start of a run, download only missing source issues, write updated objects
-back to R2, and deploy only the allowlisted public map bundle.
+the start of a run, package only retained maps, and deploy only the allowlisted
+public map bundle. Provider downloads and private-archive updates run locally.
 
 ## Boundary
 
@@ -37,6 +37,18 @@ public-bundle validation.
 
 ### Local archive update
 
+When asked to refresh forecasts, perform this sequence from the repository
+root. The local shell must already have the four `R2_ARCHIVE_*` variables and
+the CDS credentials configured; never request or print their values.
+
+```bash
+uv run sync-forecast-archive pull
+uv run archive-seasonal-history --start 2026-01
+uv run archive-seasonal-anomalies --start 2026-01
+uv run refresh-forecasts
+uv run sync-forecast-archive push
+```
+
 1. Restore `data/raw`, `data/normalized`, `data/state`, and `data/rendered`
    from the private R2 prefix using a least-privilege S3 token.
 2. Run the monthly-member and anomaly-member archive commands. Their existing
@@ -57,6 +69,11 @@ The publication action does not contact forecast providers, run refresh or
 archive commands, download raw/Zarr data, or update the private archive. An
 R2 transfer failure aborts before deployment, preserving the previous public
 site.
+
+After a successful local archive update, dispatch `Publish forecast site` from
+`main`, wait for it to complete, then confirm the live `catalog.json` contains
+the expected sources and issue months. It restores only `rendered` from R2,
+validates the public bundle, and deploys it.
 
 ## Configuration
 
@@ -89,5 +106,6 @@ put in source, generated assets, browser JavaScript, or map metadata.
 
 Provision the private bucket and GitHub production secrets before enabling the
 new workflow. Seed it once from a known-good local `data/` archive using the
-local refresh-and-push sequence. After one successful restore/deploy cycle,
-the Actions cache dependency is fully removed.
+local refresh-and-push sequence. The initial seed and first successful
+map-only restore/deploy completed on 2026-08-20; the Actions cache dependency
+is fully removed.
