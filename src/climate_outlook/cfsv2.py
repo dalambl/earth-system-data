@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import argparse
 import re
 import shutil
 from datetime import UTC, datetime
@@ -8,10 +9,12 @@ from pathlib import Path
 import httpx
 import xarray as xr
 
+from climate_outlook.catalog import write_catalog
 from climate_outlook.models import ForecastRegion, ForecastVariable, ForecastView, MapArtifact
 from climate_outlook.provenance import write_run_manifest
-from climate_outlook.regions import NORTH_AMERICA, Region
+from climate_outlook.regions import EUROPE, NORTH_AMERICA, Region
 from climate_outlook.render import RenderMetadata, render_anomaly, render_probability
+from climate_outlook.site import build_site
 
 CFSV2_URLS = {
     ForecastVariable.TEMPERATURE: "https://www.cpc.ncep.noaa.gov/products/CFSv2/dataInd3/glbT2mMon.nc",
@@ -299,3 +302,20 @@ def _refresh_probability(data_dir: Path, region: Region) -> list[MapArtifact]:
 
 def refresh(data_dir: Path, region: Region = NORTH_AMERICA) -> list[MapArtifact]:
     return [*_refresh_anomalies(data_dir, region), *_refresh_probability(data_dir, region)]
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="Refresh current CFSv2 forecast artifacts.")
+    parser.add_argument("--data-dir", type=Path, default=Path("data"))
+    return parser.parse_args()
+
+
+def main() -> None:
+    args = parse_args()
+    artifacts = refresh(args.data_dir, NORTH_AMERICA)
+    artifacts.extend(refresh(args.data_dir, EUROPE))
+    catalog = write_catalog(args.data_dir, artifacts)
+    build_site(args.data_dir)
+    print(
+        f"Refreshed {len(artifacts)} CFSv2 maps; catalog now contains {len(catalog.artifacts)} maps"
+    )

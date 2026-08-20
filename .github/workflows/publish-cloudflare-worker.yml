@@ -39,5 +39,7 @@ jobs:
       - run: uv python install 3.13
       - run: uv sync --locked --dev
       - run: uv run sync-forecast-archive pull --directories rendered
+      - run: uv run refresh-cfsv2
+      - run: uv run sync-forecast-archive push
       - run: uv run prepare-public-site
       - run: npx --yes wrangler@4 deploy --assets data/public --name "$CF_WORKER_NAME" --compatibility-date 2026-08-05

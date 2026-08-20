@@ -1,10 +1,12 @@
 import json
 from datetime import UTC, datetime
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
 import xarray as xr
 
+from climate_outlook import cfsv2
 from climate_outlook.catalog import catalog_path, load_catalog, write_catalog
 from climate_outlook.cfsv2 import _probability, _run_id
 from climate_outlook.composite import combine_mean_anomalies
@@ -30,6 +32,58 @@ from climate_outlook.site import build_site
 def test_cfsv2_run_id_uses_latest_ensemble_window() -> None:
     assert _run_id("Jul. 21-30 2026") == "cfsv2-e3-20260721-20260730"
     assert _run_id("20260721 - 20260730") == "cfsv2-e3-20260721-20260730"
+
+
+def test_cfsv2_refresh_command_keeps_existing_maps_and_updates_both_regions(
+    tmp_path, monkeypatch
+) -> None:
+    existing = MapArtifact(
+        source_id="ecmwf-seas5",
+        variable=ForecastVariable.TEMPERATURE,
+        view=ForecastView.FORECAST,
+        issue_month="2026-08",
+        valid_month="2026-09",
+        path="maps/temperature/forecast/2026-08/2026-09/ecmwf-seas5.png",
+        run_id="ecmwf-seas5-202608",
+        initialization="2026-08-01",
+        climatology="Not applicable: absolute forecast values",
+        member_treatment="Arithmetic mean of retained members",
+    )
+    current_cfsv2 = MapArtifact(
+        source_id="cfsv2-e3",
+        variable=ForecastVariable.TEMPERATURE,
+        view=ForecastView.ANOMALY,
+        issue_month="2026-08",
+        valid_month="2026-09",
+        path="maps/temperature/anomaly/2026-08/2026-09/cfsv2-e3.png",
+        run_id="cfsv2-e3-20260810-20260819",
+        initialization="20260810 - 20260819",
+        climatology="1991-2020",
+        member_treatment="CPC-published 40-member E3 ensemble mean",
+    )
+    write_catalog(tmp_path, [existing])
+    refreshed_regions = []
+
+    def fake_refresh(data_dir, region):
+        assert data_dir == tmp_path
+        refreshed_regions.append(region.id)
+        path = current_cfsv2.path
+        if region.id is ForecastRegion.EUROPE:
+            path = f"maps/europe/{path.removeprefix('maps/')}"
+        return [current_cfsv2.model_copy(update={"region": region.id, "path": path})]
+
+    monkeypatch.setattr(cfsv2, "parse_args", lambda: SimpleNamespace(data_dir=tmp_path))
+    monkeypatch.setattr(cfsv2, "refresh", fake_refresh)
+
+    cfsv2.main()
+
+    catalog = load_catalog(tmp_path)
+    assert refreshed_regions == [ForecastRegion.NORTH_AMERICA, ForecastRegion.EUROPE]
+    assert {(artifact.source_id, artifact.region) for artifact in catalog.artifacts} == {
+        ("ecmwf-seas5", ForecastRegion.NORTH_AMERICA),
+        ("cfsv2-e3", ForecastRegion.NORTH_AMERICA),
+        ("cfsv2-e3", ForecastRegion.EUROPE),
+    }
 
 
 def test_probability_uses_the_most_likely_cpc_category(tmp_path) -> None:

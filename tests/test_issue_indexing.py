@@ -24,4 +24,5 @@ def test_dashboard_explains_forecast_controls() -> None:
     assert "Select the forecast release year and month." in dashboard
     assert "The calendar month the forecast describes" in dashboard
     assert "Awaiting provider publication" in dashboard
+    assert "CPC's configured E3 products are anomaly fields, not absolute forecasts" in dashboard
     assert ".subnav > a, .subnav > span" in styles
