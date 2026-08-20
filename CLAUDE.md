@@ -17,6 +17,7 @@ This is an experimental/research application, not a library.
 * Format: `uv run ruff format`
 * Run the application: `uv run climate-outlook`
 * Refresh local forecast artifacts: `uv run refresh-forecasts`
+* Refresh only the current CFSv2 artifacts: `uv run refresh-cfsv2`
 * Serve the local forecast site: `uv run forecast-site`
 * CI-equivalent checks: `uv sync --locked --dev && uv run ruff format --check && uv run ruff check && uv run ty check && uv run pytest`
 * **Important:** Always run all checks before committing: `uv run ruff format && uv run ruff check --fix && uv run ty check`
