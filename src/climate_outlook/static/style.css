@@ -151,8 +151,6 @@ p { line-height: 1.55; }
   padding: 1.2rem;
 }
 
-.map-card.unavailable { background: #f8f9fa; border-top-color: #a2a9b1; }
-
 .map-card img { display: block; height: auto; margin: 1rem 0; width: 100%; }
 
 .map-card p, .source-card p { margin: 0.65rem 0; }

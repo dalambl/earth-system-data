@@ -95,28 +95,9 @@ const renderForecasts = (catalog) => {
     return `<a class="${item === view ? "selected" : ""}" href="${forecastLink({ variable, issue: targetIssue, month: targetMonth, view: item })}">${label}</a>`;
   }).join("");
   const artifactBySource = new Map(artifacts.map((artifact) => [artifact.source_id, artifact]));
-  const displayedSources = view === "forecast"
-    ? catalog.sources.filter((source) => artifactBySource.has(source.id))
-    : catalog.sources;
+  const displayedSources = catalog.sources.filter((source) => artifactBySource.has(source.id));
   const cards = displayedSources.map((source) => {
     const artifact = artifactBySource.get(source.id);
-    if (!artifact) {
-      const latestSourceIssue = variableArtifacts
-        .filter((item) => item.source_id === source.id)
-        .map((item) => item.issue_month)
-        .sort()
-        .at(-1);
-      const availability = latestSourceIssue && issue > latestSourceIssue
-        ? `Awaiting provider publication for ${escapeHtml(issue)}.`
-        : `No ${escapeHtml(view)} map is installed for ${escapeHtml(month || "this month")}.`;
-      return `<article class="map-card unavailable">
-        <div><p class="eyebrow">${escapeHtml(source.provider)}</p><h2>${escapeHtml(source.name)}</h2></div>
-        <p>${availability}</p>
-        <p>${escapeHtml(source.status)}</p>
-        <p class="muted">${escapeHtml(source.member_treatment)}</p>
-        <p><a href="${link({ tab: "sources" })}">View source details</a></p>
-      </article>`;
-    }
     return `<article class="map-card">
       <div><p class="eyebrow">${escapeHtml(source.provider)}</p><h2>${escapeHtml(source.name)}</h2></div>
       <img src="${escapeHtml(artifact.path)}" alt="${escapeHtml(title)} forecast map from ${escapeHtml(source.name)} for ${escapeHtml(month)}">

@@ -23,7 +23,11 @@ def test_dashboard_explains_forecast_controls() -> None:
     assert "Choose the quantity being forecast" in dashboard
     assert "Select the forecast release year and month." in dashboard
     assert "The calendar month the forecast describes" in dashboard
-    assert "Awaiting provider publication" in dashboard
-    assert 'const displayedSources = view === "forecast"' in dashboard
+    assert "Awaiting provider publication" not in dashboard
+    assert (
+        "const displayedSources = catalog.sources.filter((source) => artifactBySource.has(source.id));"
+        in dashboard
+    )
     assert "catalog.sources.filter((source) => artifactBySource.has(source.id))" in dashboard
+    assert "map-card unavailable" not in dashboard
     assert ".subnav > a, .subnav > span" in styles
