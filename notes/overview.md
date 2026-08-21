@@ -6,6 +6,12 @@ target regions, and producing signals for hydrology and energy-demand work.
 
 ## Current status
 
+**2026-08-21** — The public August catalogue includes the Met Office GloSea6
+North America mean forecasts and the experimental CFSv2/ECMWF mean-anomaly
+blend for both regions. Publication now retrieves GloSea6 and current ECMWF
+anomaly members before composing maps; map-only archive restoration no longer
+blocks or falsely advertises a missing composite.
+
 **2026-08-20** — CPC's August CFSv2 E3 monthly anomalies are available and
 render correctly for both regions. The deployment workflow now refreshes and
 archives the public CFSv2 feed before packaging maps; CFSv2 Mean forecast is
@@ -197,3 +203,4 @@ CONUS monthly maps, and serves the two-tab site.
 | [033](033-persistent-forecast-history.md) | Persistent forecast history | Preserves regional C3S Zarr histories across publications, renders all active sources' mean forecasts, and retains current CFSv2 rolling products. |
 | [034](034-private-r2-forecast-archive.md) | Private R2 forecast archive | Adds a checksummed S3/R2 archive sync; local refreshes update raw/Zarr/state/rendered data, while Actions restores only rendered maps and deploys the public bundle. |
 | [035](035-cfsv2-august-refresh.md) | CFSv2 August refresh | Verified August E3 anomalies upstream, added an archive-backed CFSv2 refresh to deployment, and omit unavailable CFSv2 forecast cards. |
+| [036](036-met-office-and-composite-publication.md) | Met Office and composite publication | Restored August GloSea6 forecast maps and current experimental CFSv2/ECMWF anomaly maps by retrieving the ECMWF normalized input during publication. |
