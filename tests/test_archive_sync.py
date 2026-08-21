@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from io import BytesIO
+from pathlib import Path
 
 from botocore.exceptions import ClientError
 
@@ -81,3 +82,18 @@ def test_pull_can_restore_only_rendered_maps(tmp_path) -> None:
     assert pull(destination, client, "archive", ("rendered",)) == 1
     assert (destination / "rendered" / "maps" / "forecast.png").read_bytes() == b"map"
     assert not (destination / "normalized").exists()
+
+
+def test_pull_can_restore_one_archive_path(tmp_path) -> None:
+    client = FakeS3()
+    source = tmp_path / "source"
+    (source / "normalized" / "wanted.zarr").mkdir(parents=True)
+    (source / "normalized" / "wanted.zarr" / "zarr.json").write_text("wanted")
+    (source / "normalized" / "other.zarr").mkdir()
+    (source / "normalized" / "other.zarr" / "zarr.json").write_text("other")
+    push(source, client, "archive")
+
+    destination = tmp_path / "pull"
+    assert pull(destination, client, "archive", paths=(Path("normalized/wanted.zarr"),)) == 1
+    assert (destination / "normalized" / "wanted.zarr" / "zarr.json").read_text() == "wanted"
+    assert not (destination / "normalized" / "other.zarr").exists()

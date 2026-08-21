@@ -39,6 +39,9 @@ jobs:
       - run: uv python install 3.13
       - run: uv sync --locked --dev
       - run: uv run sync-forecast-archive pull --directories rendered
+      - run: uv run sync-forecast-archive pull --path normalized/ecmwf-seas5/ecmwf-seas5-$(date -u +%Y%m)
+      - run: uv run archive-glosea-history --start "$(date -u +%Y-%m)"
+      - run: uv run render-archive-forecasts
       - run: uv run refresh-cfsv2
       - run: uv run sync-forecast-archive push
       - run: uv run prepare-public-site
