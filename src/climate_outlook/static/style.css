@@ -137,6 +137,13 @@ p { line-height: 1.55; }
 
 .source-grid { grid-template-columns: minmax(0, 1fr); }
 
+.probability-note {
+  background: #f8f9fa;
+  border-left: 3px solid #3366cc;
+  margin: 1rem 0 -0.5rem;
+  padding: 0.7rem 0.9rem;
+}
+
 .map-card, .source-card {
   background: #ffffff;
   border: 1px solid #c8ccd1;

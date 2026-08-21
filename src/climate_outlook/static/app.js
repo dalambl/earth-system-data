@@ -145,6 +145,7 @@ const renderForecasts = (catalog) => {
       ${pageLinks || "No locally refreshed maps yet."}
     </nav>
     <nav class="subnav" aria-label="Forecast view">${viewLinks}</nav>
+    ${view === "probability" ? `<p class="probability-note"><strong>Reading probability:</strong> the sign gives the direction, not a negative chance: +70% means 70% above normal; −70% means 70% below normal. For CFSv2, 0 (gray) means near normal is most likely; other sources show the share of members above or below model climate.</p>` : ""}
     <section class="map-grid">${cards || `<p class="empty">No locally refreshed maps are available yet.</p>`}</section>`;
 };
 
