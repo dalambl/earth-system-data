@@ -95,7 +95,10 @@ const renderForecasts = (catalog) => {
     return `<a class="${item === view ? "selected" : ""}" href="${forecastLink({ variable, issue: targetIssue, month: targetMonth, view: item })}">${label}</a>`;
   }).join("");
   const artifactBySource = new Map(artifacts.map((artifact) => [artifact.source_id, artifact]));
-  const cards = catalog.sources.map((source) => {
+  const displayedSources = view === "forecast"
+    ? catalog.sources.filter((source) => artifactBySource.has(source.id))
+    : catalog.sources;
+  const cards = displayedSources.map((source) => {
     const artifact = artifactBySource.get(source.id);
     if (!artifact) {
       const latestSourceIssue = variableArtifacts
@@ -103,11 +106,9 @@ const renderForecasts = (catalog) => {
         .map((item) => item.issue_month)
         .sort()
         .at(-1);
-      const availability = source.id === "cfsv2-e3" && view === "forecast"
-        ? "Unavailable: CPC's configured E3 products are anomaly fields, not absolute forecasts."
-        : latestSourceIssue && issue > latestSourceIssue
-          ? `Awaiting provider publication for ${escapeHtml(issue)}.`
-          : `No ${escapeHtml(view)} map is installed for ${escapeHtml(month || "this month")}.`;
+      const availability = latestSourceIssue && issue > latestSourceIssue
+        ? `Awaiting provider publication for ${escapeHtml(issue)}.`
+        : `No ${escapeHtml(view)} map is installed for ${escapeHtml(month || "this month")}.`;
       return `<article class="map-card unavailable">
         <div><p class="eyebrow">${escapeHtml(source.provider)}</p><h2>${escapeHtml(source.name)}</h2></div>
         <p>${availability}</p>
