@@ -18,3 +18,6 @@ fresh CPC issue from being hidden until a full local C3S refresh occurs.
 CPC's configured E3 NetCDF products are anomalies, not absolute mean forecast
 fields. The dashboard therefore omits CFSv2 from the Mean forecast grid rather
 than rendering an unavailable placeholder card.
+
+All views now apply that same rule: a source card is rendered only when the
+selected region, issue, variable, valid month, and view have a map artifact.
