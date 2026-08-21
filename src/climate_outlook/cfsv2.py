@@ -320,7 +320,9 @@ def main() -> None:
     composite_inputs = [
         artifact
         for artifact in existing.artifacts
-        if artifact.source_id == "ecmwf-seas5" and artifact.issue_month in current_issues
+        if artifact.source_id == "ecmwf-seas5"
+        and artifact.issue_month in current_issues
+        and (args.data_dir / "normalized" / "ecmwf-seas5" / f"{artifact.run_id}.zarr").exists()
     ]
     artifacts.extend(build_mean_anomaly_composites(args.data_dir, [*composite_inputs, *artifacts]))
     catalog = write_catalog(args.data_dir, artifacts)
