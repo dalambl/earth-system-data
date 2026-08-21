@@ -9,8 +9,8 @@ target regions, and producing signals for hydrology and energy-demand work.
 **2026-08-20** — CPC's August CFSv2 E3 monthly anomalies are available and
 render correctly for both regions. The deployment workflow now refreshes and
 archives the public CFSv2 feed before packaging maps; CFSv2 Mean forecast is
-explicitly unavailable because the configured CPC fields are anomalies rather
-than absolute forecasts.
+omitted because the configured CPC fields are anomalies rather than absolute
+forecasts.
 
 **2026-08-20** — The private R2 archive is seeded and has completed its first
 map-only restore/deploy. It replaces GitHub Actions cache for raw forecast
@@ -196,4 +196,4 @@ CONUS monthly maps, and serves the two-tab site.
 | [032](032-august-forecast-refresh.md) | August forecast refresh | Downloaded and verified August C3S maps across both regions, retained CFSv2 maps between snapshots, and rebuilt incompatible local catalogue caches. |
 | [033](033-persistent-forecast-history.md) | Persistent forecast history | Preserves regional C3S Zarr histories across publications, renders all active sources' mean forecasts, and retains current CFSv2 rolling products. |
 | [034](034-private-r2-forecast-archive.md) | Private R2 forecast archive | Adds a checksummed S3/R2 archive sync; local refreshes update raw/Zarr/state/rendered data, while Actions restores only rendered maps and deploys the public bundle. |
-| [035](035-cfsv2-august-refresh.md) | CFSv2 August refresh | Verified August E3 anomalies upstream, added an archive-backed CFSv2 refresh to deployment, and clarified why absolute CFSv2 forecasts are unavailable. |
+| [035](035-cfsv2-august-refresh.md) | CFSv2 August refresh | Verified August E3 anomalies upstream, added an archive-backed CFSv2 refresh to deployment, and omit unavailable CFSv2 forecast cards. |
