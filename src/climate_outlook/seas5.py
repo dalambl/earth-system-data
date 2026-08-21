@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import argparse
 import json
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -9,9 +10,10 @@ import cdsapi
 import pandas as pd
 import xarray as xr
 
+from climate_outlook.catalog import write_catalog
 from climate_outlook.models import ForecastRegion, ForecastVariable, ForecastView, MapArtifact
 from climate_outlook.provenance import write_run_manifest
-from climate_outlook.regions import NORTH_AMERICA, Region
+from climate_outlook.regions import EUROPE, NORTH_AMERICA, Region
 from climate_outlook.render import (
     RenderMetadata,
     WindOverlay,
@@ -19,6 +21,7 @@ from climate_outlook.render import (
     render_anomaly,
     render_member_probability,
 )
+from climate_outlook.site import build_site
 
 DATASET = "seasonal-postprocessed-single-levels"
 AREA = [60, -150, 15, -45]
@@ -328,3 +331,23 @@ def refresh(
     data_dir: Path, source: SeasonalSource = SEAS5_SOURCE, region: Region = NORTH_AMERICA
 ) -> list[MapArtifact]:
     return refresh_initialization(data_dir, _latest_initialization(), source, region)
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="Refresh current ECMWF SEAS5 forecast artifacts.")
+    parser.add_argument("--data-dir", type=Path, default=Path("data"))
+    return parser.parse_args()
+
+
+def main() -> None:
+    args = parse_args()
+    artifacts = [
+        *refresh(args.data_dir, region=NORTH_AMERICA),
+        *refresh(args.data_dir, region=EUROPE),
+    ]
+    catalog = write_catalog(args.data_dir, artifacts)
+    build_site(args.data_dir)
+    print(
+        f"Refreshed {len(artifacts)} ECMWF SEAS5 maps; "
+        f"catalog now contains {len(catalog.artifacts)} maps"
+    )
