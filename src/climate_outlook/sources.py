@@ -232,7 +232,7 @@ GLOSEA6_PROFILE = SourceProfile(
         "precipitation-rate mean forecast",
         "retained 10 m u/v wind members (not rendered)",
     ],
-    status="Latest retained July 2026 monthly forecast is available for North America",
+    status="The latest retained monthly forecast is available for North America",
     member_treatment=(
         "Forecast maps are arithmetic means of retained monthly members. Anomaly, probability, "
         "agreement, and wind products remain unavailable until matched hindcast data are used."

@@ -86,6 +86,50 @@ def test_cfsv2_refresh_command_keeps_existing_maps_and_updates_both_regions(
     }
 
 
+def test_cfsv2_refresh_command_rebuilds_matching_ecmwf_composites(tmp_path, monkeypatch) -> None:
+    cfsv2_anomaly = MapArtifact(
+        source_id="cfsv2-e3",
+        variable=ForecastVariable.TEMPERATURE,
+        view=ForecastView.ANOMALY,
+        issue_month="2026-08",
+        valid_month="2026-09",
+        path="maps/temperature/anomaly/2026-08/2026-09/cfsv2-e3.png",
+        run_id="cfsv2-e3-20260810-20260819",
+        initialization="20260810 - 20260819",
+        climatology="1991-2020",
+        member_treatment="CPC-published 40-member E3 ensemble mean",
+    )
+    ecmwf_anomaly = cfsv2_anomaly.model_copy(
+        update={
+            "source_id": "ecmwf-seas5",
+            "path": "maps/temperature/anomaly/2026-08/2026-09/ecmwf-seas5.png",
+            "run_id": "ecmwf-seas5-202608",
+            "initialization": "2026-08-01",
+        }
+    )
+    write_catalog(tmp_path, [ecmwf_anomaly])
+    composite_inputs = []
+
+    def fake_refresh(_, region):
+        return [cfsv2_anomaly.model_copy(update={"region": region.id})]
+
+    def fake_composites(_, artifacts):
+        composite_inputs.extend(artifacts)
+        return []
+
+    monkeypatch.setattr(cfsv2, "parse_args", lambda: SimpleNamespace(data_dir=tmp_path))
+    monkeypatch.setattr(cfsv2, "refresh", fake_refresh)
+    monkeypatch.setattr(cfsv2, "build_mean_anomaly_composites", fake_composites)
+
+    cfsv2.main()
+
+    assert [artifact.source_id for artifact in composite_inputs] == [
+        "ecmwf-seas5",
+        "cfsv2-e3",
+        "cfsv2-e3",
+    ]
+
+
 def test_probability_uses_the_most_likely_cpc_category(tmp_path) -> None:
     values = np.array([[[[[70.0, 20.0, 10.0]]]]])
     dataset = xr.Dataset(

@@ -59,11 +59,16 @@ def _archive_files(data_dir: Path) -> Iterator[Path]:
 
 
 def _objects(
-    client: S3Client, bucket: str, directories: tuple[str, ...]
+    client: S3Client, bucket: str, directories: tuple[str, ...], paths: tuple[Path, ...] = ()
 ) -> Iterator[dict[str, Any]]:
     paginator = client.get_paginator("list_objects_v2")
-    for directory in directories:
-        for page in paginator.paginate(Bucket=bucket, Prefix=f"{ARCHIVE_PREFIX}/{directory}/"):
+    prefixes = (
+        [f"{ARCHIVE_PREFIX}/{path.as_posix().rstrip('/')}/" for path in paths]
+        if paths
+        else [f"{ARCHIVE_PREFIX}/{directory}/" for directory in directories]
+    )
+    for prefix in prefixes:
+        for page in paginator.paginate(Bucket=bucket, Prefix=prefix):
             yield from page.get("Contents", [])
 
 
@@ -72,9 +77,10 @@ def pull(
     client: S3Client,
     bucket: str,
     directories: tuple[str, ...] = ARCHIVE_DIRECTORIES,
+    paths: tuple[Path, ...] = (),
 ) -> int:
     restored = 0
-    for item in _objects(client, bucket, directories):
+    for item in _objects(client, bucket, directories, paths):
         key = str(item["Key"])
         relative = _relative_path(key)
         destination = data_dir / relative
@@ -129,6 +135,13 @@ def _client() -> tuple[S3Client, str]:
     )
 
 
+def _archive_path(value: str) -> Path:
+    path = PurePosixPath(value)
+    assert not path.is_absolute() and ".." not in path.parts, f"Unsafe archive path: {value}"
+    assert path.parts and path.parts[0] in ARCHIVE_DIRECTORIES, f"Unsafe archive path: {value}"
+    return Path(*path.parts)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(
         description="Synchronize the private forecast archive with R2."
@@ -138,10 +151,11 @@ def main() -> None:
     parser.add_argument(
         "--directories", nargs="+", choices=ARCHIVE_DIRECTORIES, default=ARCHIVE_DIRECTORIES
     )
+    parser.add_argument("--path", action="append", type=_archive_path, default=[])
     args = parser.parse_args()
     client, bucket = _client()
     changed = (
-        pull(args.data_dir, client, bucket, tuple(args.directories))
+        pull(args.data_dir, client, bucket, tuple(args.directories), tuple(args.path))
         if args.direction == "pull"
         else push(args.data_dir, client, bucket)
     )

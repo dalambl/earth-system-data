@@ -9,7 +9,8 @@ from pathlib import Path
 import httpx
 import xarray as xr
 
-from climate_outlook.catalog import write_catalog
+from climate_outlook.catalog import load_catalog, write_catalog
+from climate_outlook.composite import build_mean_anomaly_composites
 from climate_outlook.models import ForecastRegion, ForecastVariable, ForecastView, MapArtifact
 from climate_outlook.provenance import write_run_manifest
 from climate_outlook.regions import EUROPE, NORTH_AMERICA, Region
@@ -312,8 +313,16 @@ def parse_args() -> argparse.Namespace:
 
 def main() -> None:
     args = parse_args()
+    existing = load_catalog(args.data_dir)
     artifacts = refresh(args.data_dir, NORTH_AMERICA)
     artifacts.extend(refresh(args.data_dir, EUROPE))
+    current_issues = {artifact.issue_month for artifact in artifacts}
+    composite_inputs = [
+        artifact
+        for artifact in existing.artifacts
+        if artifact.source_id == "ecmwf-seas5" and artifact.issue_month in current_issues
+    ]
+    artifacts.extend(build_mean_anomaly_composites(args.data_dir, [*composite_inputs, *artifacts]))
     catalog = write_catalog(args.data_dir, artifacts)
     build_site(args.data_dir)
     print(
